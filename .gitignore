@@ -1,0 +1,17 @@
+/build/
+/out/
+/.vs/
+/vendor/
+/CMakeUserPresets.json
+/.local/
+/.*-attachments/
+/tests/
+/SDLXInputBridge.ini
+*.log
+*.user
+*.dll
+*.exe
+*.exp
+*.lib
+*.obj
+*.pdb

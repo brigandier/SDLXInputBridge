@@ -1,0 +1,22 @@
+{
+  "transformed": {
+    "architecture": "x86",
+    "xinput": "1.3",
+    "executable": "ASN_App_PcDx9_Final.exe"
+  },
+  "resident-evil-0": {
+    "architecture": "x86",
+    "xinput": "1.3",
+    "executable": "re0hd.exe"
+  },
+  "a-way-out": {
+    "architecture": "x64",
+    "xinput": "1.3",
+    "executable": "AWayOut.exe"
+  },
+  "persona5-royal": {
+    "architecture": "x64",
+    "xinput": "1.4",
+    "executable": "P5R.exe"
+  }
+}

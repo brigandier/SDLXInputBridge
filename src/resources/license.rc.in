@@ -1,0 +1,38 @@
+#include <winver.h>
+
+VS_VERSION_INFO VERSIONINFO
+ FILEVERSION @bridge_version_major@,@bridge_version_minor@,@bridge_version_patch@,@bridge_version_build@
+ PRODUCTVERSION @bridge_version_major@,@bridge_version_minor@,@bridge_version_patch@,@bridge_version_build@
+ FILEFLAGSMASK VS_FFI_FILEFLAGSMASK
+ FILEFLAGS @bridge_version_flags@
+ FILEOS VOS_NT_WINDOWS32
+ FILETYPE VFT_DLL
+ FILESUBTYPE VFT2_UNKNOWN
+BEGIN
+    BLOCK "StringFileInfo"
+    BEGIN
+        BLOCK "040904b0"
+        BEGIN
+            VALUE "CompanyName", "MANAWALUA (MWL)\0"
+            VALUE "FileDescription", "SDL XInput Bridge (XInput @XINPUT_BRIDGE_VERSION@, @CMAKE_VS_PLATFORM_NAME@)\0"
+            VALUE "FileVersion", "@XINPUT_BRIDGE_PRODUCT_VERSION@\0"
+            VALUE "InternalName", "@xinput_target@\0"
+            VALUE "LegalCopyright", "Copyright (c) 2026 Brigandier\0"
+            VALUE "Comments", "Developed by Brigandier\0"
+            VALUE "OriginalFilename", "@xinput_target@.dll\0"
+            VALUE "ProductName", "SDL XInput Bridge\0"
+            VALUE "ProductVersion", "@XINPUT_BRIDGE_PRODUCT_VERSION@\0"
+        END
+    END
+    BLOCK "VarFileInfo"
+    BEGIN
+        VALUE "Translation", 0x0409, 1200
+    END
+END
+
+101 RCDATA "@license_directory@/SDL3.txt"
+102 RCDATA "@license_directory@/HIDAPI.txt"
+103 RCDATA "@license_directory@/yuv2rgb.txt"
+104 RCDATA "@CMAKE_CURRENT_SOURCE_DIR@/LICENSE"
+106 RCDATA "@license_directory@/SDL_GameControllerDB.txt"
+@bridge_optional_license@

@@ -1,0 +1,6 @@
+LIBRARY xinput1_3
+EXPORTS
+    XInputGetState=_ReadPad@8 @2
+    XInputSetState=_VibratePad@8 @3
+    XInputGetCapabilities=_ReadCapabilities@12 @4
+    XInputEnable=_EnablePads@4 @5

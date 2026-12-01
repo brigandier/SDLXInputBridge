@@ -1,0 +1,8 @@
+#include "@sdl_source_root@/src/SDL_internal.h"
+#include "@sdl_source_root@/src/core/windows/SDL_xinput.h"
+#include "@CMAKE_CURRENT_SOURCE_DIR@/src/core/xinput/system_library.h"
+
+// Adapt SDL's Windows XInput loader so a game-local bridge cannot load itself.
+#undef LoadLibrary
+#define LoadLibrary(name) LoadSystemLibrary(name)
+#include "@sdl_xinput_source@"

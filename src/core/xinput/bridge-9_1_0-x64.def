@@ -1,0 +1,6 @@
+LIBRARY xinput9_1_0
+EXPORTS
+    XInputGetCapabilities=ReadCapabilities @2
+    XInputGetDSoundAudioDeviceGuids=ReadAudioGuids @3
+    XInputGetState=ReadPad @4
+    XInputSetState=VibratePad @5

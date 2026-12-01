@@ -1,0 +1,4 @@
+// SDL_GameControllerDB SHA-256 @community_gamepad_db_sha256@
+#include "@CMAKE_CURRENT_SOURCE_DIR@/src/core/community_gamepads.h"
+
+BRIDGE_COMMUNITY_GAMEPAD_DB RCDATA "@community_gamepad_db@"

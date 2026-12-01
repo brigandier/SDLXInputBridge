@@ -1,0 +1,10 @@
+#ifndef SDL_XINPUT_BRIDGE_COMMUNITY_GAMEPADS_H
+#define SDL_XINPUT_BRIDGE_COMMUNITY_GAMEPADS_H
+
+#define BRIDGE_COMMUNITY_GAMEPAD_DB 200
+
+#ifndef RC_INVOKED
+void LoadCommunityGamepadMappings(void);
+#endif
+
+#endif

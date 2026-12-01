@@ -1,0 +1,53 @@
+<p align="center">
+  <img src="assets/logo.png" width="200" alt="Logotipo SDL Bridge: um controle ligado a três trilhas de circuito">
+</p>
+
+# SDL XInput Bridge
+
+**Uma DLL para Windows que liga jogos XInput à API de controles do SDL3.**
+
+[Inglês](../README.md) · [Compatibilidade por jogo](game-compatibility.pt-BR.md) · [Opções do INI](configuracao.md) · [Guia de compilação](build.md)
+
+## Objetivo
+
+O SDL XInput Bridge permite que jogos de Windows com XInput usem mais modelos
+de controle reconhecidos pelo SDL3, incluindo controles modernos. O jogo
+carrega a ponte como sua DLL XInput. O SDL3 lê o controle, e a ponte devolve
+as entradas no formato que o jogo espera.
+
+```text
+Jogo no Windows  →  DLL XInput  →  SDL3  →  Controle
+```
+
+A ideia é usar esses controles direto da pasta do jogo, sem exigir um
+remapeador separado ou o Steam Input em jogos compatíveis. Jogos com suporte
+limitado a DirectInput também podem receber um perfil quando têm uma rota
+XInput utilizável. Recursos como ícones de controle e iluminação contextual
+ficam nos perfis dos jogos que precisam deles.
+
+## Recursos
+
+- **Entrada e multiplayer local** — botões, direcional, analógicos, gatilhos, até quatro controles e reconexão.
+- **Vibração e iluminação** — vibração de dois motores, reforço opcional do DualSense e RGB onde o SDL oferece controle.
+- **INI opcional** — remapeie botões e gatilhos, ajuste os atalhos e personalize o comportamento por modelo de controle ou perfil de jogo.
+- **Atalhos durante o jogo** — capture pela Steam ou salve um PNG local e abra ou feche a sobreposição da Steam com Guide.
+
+## Como começar
+
+1. Descubra a versão do XInput e a arquitetura do seu jogo na [lista de compatibilidade](game-compatibility.pt-BR.md) ou na [referência técnica](compatibility.md).
+2. Abra **Releases** e baixe o ZIP `standard` em **Assets**. Use `ordinal-only` quando a lista de compatibilidade indicar.
+3. Dentro do ZIP, encontre a pasta que corresponde à DLL XInput e à arquitetura do jogo. Feche o jogo e coloque essa DLL ao lado do executável que carrega o XInput. Guarde uma cópia se já houver uma DLL com o mesmo nome.
+4. Abra o jogo. Para personalizar a ponte, copie o modelo de INI do pacote para a pasta da DLL com o nome `SDLXInputBridge.ini`.
+
+Cada ZIP contém as DLLs do seu modo de exportação, o modelo de INI opcional e os
+avisos de licença. O SDL3 é embutido em cada DLL. Para compilar a partir do
+código-fonte, consulte o [guia de compilação](build.md).
+
+## Código-fonte e licença
+
+O [núcleo](../src/core) cuida do comportamento compartilhado. Os
+[perfis](../src/profiles) oferecem suporte específico para cada jogo. O
+[guia de contribuição](../CONTRIBUTING.md) explica como trabalhar
+com fork e pull request.
+
+[Licença MIT](../LICENSE) · [Avisos de terceiros](../THIRD_PARTY_NOTICES.md) · [Créditos](../CREDITS.md)
