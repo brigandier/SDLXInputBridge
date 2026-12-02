@@ -2,6 +2,9 @@
 #include <windows.h>
 #include <wchar.h>
 #include "game_profiles.h"
+#ifdef XINPUT_BRIDGE_ONIMUSHA_WARLORDS
+#include "onimusha_warlords/onimusha_feedback.h"
+#endif
 #ifdef XINPUT_BRIDGE_AWAY_OUT
 #include "away_out/away_out_icons.h"
 #endif
@@ -45,9 +48,15 @@ const wchar_t *GameProfileSettingsSection(void)
         return NULL;
     const wchar_t *name = wcsrchr(path, L'\\');
     name = name ? name + 1 : path;
-    for (size_t i = 0; i < ARRAYSIZE(profiles); ++i)
-        if (lstrcmpiW(name, profiles[i].executable) == 0)
-            return profiles[i].section;
+    for (size_t i = 0; i < ARRAYSIZE(profiles); ++i) {
+        if (lstrcmpiW(name, profiles[i].executable) != 0)
+            continue;
+#ifdef XINPUT_BRIDGE_ONIMUSHA_WARLORDS
+        if (lstrcmpW(profiles[i].section, L"onimusha-warlords") == 0 && !OnimushaFeedbackActive())
+            continue;
+#endif
+        return profiles[i].section;
+    }
     return NULL;
 }
 
@@ -62,6 +71,9 @@ bool GameProfileUsesNativeInput(void)
 
 void GameProfileConfigureInput(void)
 {
+#ifdef XINPUT_BRIDGE_ONIMUSHA_WARLORDS
+    ConfigureOnimushaFeedback();
+#endif
 #ifdef XINPUT_BRIDGE_PERSONA5_ROYAL
     ConfigurePersona5Input();
 #endif
@@ -72,6 +84,9 @@ void GameProfileConfigureInput(void)
 
 void GameProfileControllerConnected(SDL_Gamepad *pad, unsigned int index, bool default_rgb)
 {
+#ifdef XINPUT_BRIDGE_ONIMUSHA_WARLORDS
+    ConnectOnimushaFeedback(pad, index, default_rgb);
+#endif
 #ifdef XINPUT_BRIDGE_PERSONA5_ROYAL
     if (default_rgb)
         SetPersona5PlayerLight(pad, index);
@@ -87,6 +102,9 @@ void GameProfileControllerConnected(SDL_Gamepad *pad, unsigned int index, bool d
 #ifdef XINPUT_BRIDGE_PROFILE_FEEDBACK
 void GameProfileUpdateFeedback(SDL_Gamepad *pad, unsigned int index, Uint64 now)
 {
+#ifdef XINPUT_BRIDGE_ONIMUSHA_WARLORDS
+    UpdateOnimushaFeedback(pad, index, now);
+#endif
 #ifdef XINPUT_BRIDGE_RESIDENT_EVIL_0
     UpdateResidentEvil0Feedback(pad, index, now);
 #endif
