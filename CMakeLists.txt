@@ -224,7 +224,8 @@ endif()
 if(XINPUT_BRIDGE_PERSONA5_ROYAL)
     list(APPEND bridge_core_sources
         src/profiles/persona5_royal/persona5_feedback.c
-        src/profiles/persona5_royal/persona5_battle.c)
+        src/profiles/persona5_royal/persona5_battle.c
+        src/profiles/persona5_royal/persona5_world.c)
     list(APPEND bridge_core_definitions
         XINPUT_BRIDGE_PERSONA5_ROYAL XINPUT_BRIDGE_PROFILE_FEEDBACK XINPUT_BRIDGE_PROFILE_READ_ACTION)
 endif()
