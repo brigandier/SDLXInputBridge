@@ -18,7 +18,7 @@ set(XINPUT_BRIDGE_PROFILE "" CACHE STRING "Profile build shortcut (auto selects 
 set(XINPUT_BRIDGE_PERSONA5_AUTOFIND "AUTO" CACHE STRING "Persona Auto Find (AUTO enables it when Persona is included)")
 set(MINHOOK_SOURCE_DIR "" CACHE PATH "Local MinHook 1.3.4 source tree for optional game profiles")
 set(XINPUT_BRIDGE_VERSION "" CACHE STRING "XInput DLL version (empty defaults to 1.3 or the profile shortcut's version)")
-set(XINPUT_BRIDGE_PRODUCT_VERSION "1.0.0" CACHE STRING "Bridge product version (MAJOR.MINOR.PATCH with optional -beta suffix)")
+set(XINPUT_BRIDGE_PRODUCT_VERSION "1.0.1" CACHE STRING "Bridge product version (MAJOR.MINOR.PATCH with optional -beta suffix)")
 set(SDL_SOURCE_DIR "" CACHE PATH "Local SDL 3.4.16 source tree for an offline build")
 
 set(legacy_profile "")
@@ -226,13 +226,18 @@ endif()
 if(XINPUT_BRIDGE_PERSONA5_ROYAL)
     list(APPEND bridge_core_sources
         src/profiles/persona5_royal/persona5_feedback.c
-        src/profiles/persona5_royal/persona5_battle.c)
+        src/profiles/persona5_royal/persona5_battle.c
+        src/profiles/persona5_royal/persona5_world.c)
     list(APPEND bridge_core_definitions
         XINPUT_BRIDGE_PERSONA5_ROYAL XINPUT_BRIDGE_PROFILE_FEEDBACK XINPUT_BRIDGE_PROFILE_READ_ACTION)
 endif()
 if(XINPUT_BRIDGE_TRANSFORMED)
     list(APPEND bridge_core_sources src/profiles/transformed/transformed_input.c)
     list(APPEND bridge_core_definitions XINPUT_BRIDGE_TRANSFORMED)
+endif()
+if("onimusha-warlords" IN_LIST compatible_profiles)
+    list(APPEND bridge_core_sources src/profiles/onimusha_warlords/onimusha_feedback.c)
+    list(APPEND bridge_core_definitions XINPUT_BRIDGE_ONIMUSHA_WARLORDS XINPUT_BRIDGE_PROFILE_FEEDBACK)
 endif()
 if("resident-evil-0" IN_LIST compatible_profiles)
     list(APPEND bridge_core_sources src/profiles/resident_evil_0/re0_feedback.c)

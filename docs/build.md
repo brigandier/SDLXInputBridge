@@ -42,9 +42,9 @@ Set `XINPUT_BRIDGE_PROFILE=generic` for a core-only CMake build.
 
 GitHub Releases has one release per bridge version, with two ZIP archives.
 
-- `SDLXInputBridge-1.0.0-standard.zip` includes XInput 1.3, 1.4, and 9.1.0
+- `SDLXInputBridge-1.0.1-standard.zip` includes XInput 1.3, 1.4, and 9.1.0
   for both x86 and x64. It exports functions by name and ordinal.
-- `SDLXInputBridge-1.0.0-ordinal-only.zip` includes XInput 1.3 for x86 and
+- `SDLXInputBridge-1.0.1-ordinal-only.zip` includes XInput 1.3 for x86 and
   x64 and XInput 1.4 for x64. It exports functions by ordinal.
 
 Inside each ZIP, the folders identify the XInput DLL and architecture. For
@@ -57,11 +57,10 @@ optional INI example, the MIT license, and the third-party notices.
 
 Windows file properties show SDL XInput Bridge as the product, MANAWALUA (MWL)
 as the company, and Brigandier in the credits. The default product version is
-`1.0.0`. Use `-ProductVersion` to stamp another version.
+`1.0.1`. Use `-ProductVersion` to stamp another version.
 
 ```powershell
-.\Build.ps1 -ProductVersion 0.1.0-beta.2
-.\Build.ps1 -ProductVersion 1.0.0
+.\Build.ps1 -ProductVersion 1.0.1
 ```
 
 `-XInputVersion` selects the Windows API and the DLL filename.
