@@ -2,35 +2,44 @@
 
 [Brazilian Portuguese](game-compatibility.pt-BR.md)
 
-Choose the XInput version and executable architecture listed for the game.
-The notes describe profile features and built-in lighting presets. See the
-[build guide](build.md) for build options and the [INI guide](configuration.md)
-for controller settings.
+Use **standard** by default. Choose **ordinal-only** where the table requires
+it, together with the listed XInput version and executable architecture.
+Standard supports both named and ordinal imports. See the
+[technical reference](compatibility.md#standard-and-ordinal-only-exports).
 
-| Game | XInput | Architecture | Profile | Notes |
-| --- | --- | --- | --- | --- |
-| A Way Out | 1.3 | x64 | Yes | PlayStation diagrams and button icons. Shared menus follow player one. Local co-op shows icons by controller family. Requires the ordinal-only build and Steam build 13095794. |
-| Disney/Pixar Toy Story 3 Complete Edition | 1.4 | x64 | No | |
-| Middle-earth: Shadow of Mordor | 9.1.0 | x64 | No | |
-| Onimusha: Warlords | 9.1.0 | x64 | Beta | The first controller's RGB light follows health on Steam build 17777991. |
-| Persona 5 Royal | 1.4 | x64 | Beta | Auto Find selects icons by controller family, including the Gamepad settings. On Steam build 15515071, the first controller's RGB light reacts to battle and exploration events. |
-| Resident Evil 0 | 1.3 | x86 | Yes | The first controller's RGB light follows health and poison status on Steam build 17178773, including DualShock 4 and DualSense when SDL exposes RGB. |
-| Sonic & All-Stars Racing Transformed | 1.3 | x86 | Yes | Routes supported Sony and Nintendo controllers through the bridge and uses the Sonic cyan default. Requires the ordinal-only build. |
-| Sonic & SEGA All-Stars Racing | 1.3 | x86 | No | Sonic cyan default. |
-| Sonic the Hedgehog 4 Episode I | 1.3 | x86 | No | Sonic cyan default. |
-| Sonic the Hedgehog 4 Episode II | 1.3 | x86 | No | Sonic cyan default. |
+Unlisted games may work with the base bridge without a profile, but require
+testing by the user. A profile adds game-specific controller features; it is
+not a prerequisite for base input and vibration. Beta integrations may have
+limited event or build coverage.
 
-## Sonic lighting
+Notes list game-specific controller additions. Shared shortcuts, ordinary
+vibration, and fixed lighting defaults are documented in the
+[INI guide](configuration.md). Detailed integrations have their own feature page.
 
-Cyan is the default RGB color for the first controller. DualSense uses cyan in
-every slot and shows the player number with its separate indicators. DualShock 4
-uses the standard player colors from slot two onward. The INI can override the
-RGB color for any slot where SDL exposes color control.
+| Game | XInput | Architecture | Export mode | Profile | Notes |
+| --- | --- | --- | --- | --- | --- |
+| A Way Out (Steam) | 1.3 | x64 | ordinal-only | Yes | PlayStation icons and diagrams, including mixed-controller local co-op. [Features and setup](profiles/a-way-out.md). |
+| Disney/Pixar Toy Story 3 Complete Edition | 1.4 | x64 | standard | No | |
+| Middle-earth: Shadow of Mordor | 9.1.0 | x64 | standard | No | |
+| Onimusha: Warlords (Steam) | 9.1.0 | x64 | standard | Beta | Player-one RGB follows health on build 17777991; requires SDL RGB support. |
+| Persona 5 Royal (Steam) | 1.4 | x64 | standard | Beta | Controller-family Auto Find and dynamic RGB for battle and exploration. [Features and setup](profiles/persona-5-royal.md). |
+| Resident Evil 0 (Steam) | 1.3 | x86 | standard | Yes | Player-one RGB follows the active character's health and poison status on build 17178773. Requires SDL RGB support, including compatible DualShock 4 and DualSense connections. |
+| Sonic & All-Stars Racing Transformed | 1.3 | x86 | ordinal-only | Yes | Routes supported Sony and Nintendo controllers through the XInput bridge. |
+| Sonic & SEGA All-Stars Racing | 1.3 | x86 | standard | No | |
+| Sonic the Hedgehog 4 Episode I | 1.3 | x86 | standard | Development | Controller input and family detection for the modified launcher. |
+| Sonic the Hedgehog 4 Episode II | 1.3 | x86 | standard | Development | Controller input and family detection for the modified launcher. |
 
-## Profile setup
+## Release availability
 
-- **A Way Out.** Use `.\Build.ps1 -Profile a-way-out`.
-- **Onimusha: Warlords.** Use `.\Build.ps1 -Profile onimusha-warlords`. The health light requires a controller with RGB support in SDL.
-- **Persona 5 Royal.** Use `.\Build.ps1 -Profile persona5-royal`. Set Button Display to Auto Find in the game.
-- **Resident Evil 0.** Use `.\Build.ps1 -Profile resident-evil-0`. The light bar indicates health with green, yellow, orange and red. Purple indicates poison.
-- **Sonic & All-Stars Racing Transformed.** Use `.\Build.ps1 -Profile transformed`.
+The current public release is **1.0.1**. The Sonic 4 modified-launcher readers
+are development integrations and are not included in its DLLs or source profile
+list. A translation package may supply a separately identified build; follow
+that package's integration instructions rather than replacing its DLL from this table.
+
+## Building profiles
+
+Compatible profiles are included by architecture and XInput version. To build
+from source, see the [build guide](build.md#profiles-by-architecture-and-xinput-version).
+The profile shortcut selects the corresponding target; for example,
+`.\Build.ps1 -Profile resident-evil-0` or `-Profile onimusha-warlords`.
+For Resident Evil 0, health colors are green, yellow, orange and red; poison is purple.

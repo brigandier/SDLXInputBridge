@@ -24,6 +24,21 @@ e os LEDs pequenos indicam o jogador. No DualShock 4, o SDL usa azul, vermelho,
 verde e rosa conforme a ordem dos jogadores. O perfil ativo pode definir uma
 cor própria para cada controle.
 
+## Cores padrão incluídas
+
+As paletas por slot dos jogos de corrida e ciano/laranja do Episode II abaixo
+exigem builds de desenvolvimento; elas não fazem parte da release pública 1.0.1.
+
+All-Stars Racing e All-Stars Racing Transformed usam ciano, magenta, amarelo
+e verde nos slots um a quatro, em controles com RGB disponível no SDL.
+Os indicadores de jogador do DualSense continuam separados da cor RGB.
+
+Sonic 4 Episode I usa ciano no primeiro controle RGB e em todos os slots de
+DualSense; os DualShock 4 adicionais mantêm suas cores normais de jogador.
+O Episode II usa ciano e laranja nos slots um e dois, inclusive no Episode Metal;
+os demais mantêm a iluminação normal de jogador. São cores fixas, sem
+identificação do personagem. O INI pode substituí-las.
+
 ## Remapear botões e gatilhos
 
 Em `[buttons]`, a chave é a saída que o jogo recebe e o valor é a entrada SDL.
@@ -65,6 +80,24 @@ hexadecimais são o VID e o PID que o SDL informa. As famílias incluem `ps3`,
 `ps4`, `ps5`, `xbox360`, `xboxone`, `switchpro`, `joyconleft`, `joyconright`,
 `joyconpair` e `gamecube`.
 
+Controles Xbox Series X|S identificados pelo SDL como Xbox One usam a família
+`xboxone`; não existe uma família de INI separada chamada `xboxseries`.
+Uma rota XInput genérica do Windows pode informar outra família Xbox.
+A seção específica por modelo fica disponível quando o SDL preserva o VID/PID.
+
+O Share do Series usa o atalho de captura quando o SDL expõe o botão como
+`misc1` e a Steam não está gerenciando esse atalho. O XInput sozinho não expõe
+Share; a disponibilidade depende da rota no Windows e da conexão.
+
+O DualSense Edge usa a família `ps5`; Xbox Elite e Elite Series 2 usam
+`xboxone` quando identificados nessa família. O SDL 3.4.16 tem mapeamentos para
+os botões traseiros e Fn do Edge e para as alavancas traseiras dos Elite.
+Eles podem ser remapeados com `paddle1` a `paddle4` quando a rota ativa expõe
+essas entradas separadamente. Perfis internos do controle ou uma rota XInput
+genérica podem ocultá-las ou duplicar botões comuns. O remapeamento atribui
+essas entradas a saídas XInput existentes ou atalhos da ponte; ele não cria
+botões adicionais na API XInput.
+
 Para um jogo com perfil, use o ID dele, como `[persona5-royal]` ou
 `[persona5-royal.buttons]`. Essas seções também aceitam sufixos de família e
 modelo, como `[persona5-royal.ps5]` e `[persona5-royal.buttons.054c-0ce6]`.
@@ -72,3 +105,11 @@ A ordem é geral → família → modelo, depois a mesma ordem dentro do perfil.
 A pasta de captura, os interruptores de atalhos e o reforço do DualSense valem
 para o processo inteiro e são lidos nas seções geral e de jogo sem sufixo.
 Consulte os [IDs e alvos dos perfis](../src/profiles/profiles.json).
+
+## Opções do Sonic 4 Episode II
+
+Os controles um e dois usam cores RGB fixas: ciano (`#00CCEE`) e laranja
+(`#FFB252`). Isso também vale para o Episode Metal. O terceiro e o quarto
+mantêm as cores e os indicadores normais de jogador do respectivo controle.
+O preset exige suporte RGB informado pelo SDL e não lê o estado do personagem.
+As opções `Player1LED` a `Player4LED`, incluindo `off`, têm prioridade.

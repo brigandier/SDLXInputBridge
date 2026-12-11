@@ -24,6 +24,21 @@ every slot. The small LEDs follow the bridge's player number. The DualShock 4
 uses SDL's blue, red, green and pink player colors. A game profile can supply
 its own color for either controller.
 
+## Built-in lighting defaults
+
+The per-slot racing palette and Episode II cyan/orange palette below require
+development builds; they are not part of the public 1.0.1 release.
+
+All-Stars Racing and All-Stars Racing Transformed use cyan, magenta, yellow
+and green for bridge slots one through four on SDL RGB-capable controllers.
+DualSense player indicators remain separate from the RGB color.
+
+Sonic 4 Episode I uses cyan for the first RGB controller and every DualSense
+slot; additional DualShock 4 controllers retain their normal player colors.
+Episode II uses cyan and orange for slots one and two, including Episode Metal;
+other slots retain normal player lighting. These are fixed presets, not
+character detection. The INI can override them.
+
 ## Remap buttons and triggers
 
 In `[buttons]`, the key is the output given to the game and the value is the SDL
@@ -65,6 +80,23 @@ Apply LED and rumble per controller using `[general.ps5]` or
 product IDs as reported by SDL. Families include `ps3`, `ps4`, `ps5`, `xbox360`,
 `xboxone`, `switchpro`, `joyconleft`, `joyconright`, `joyconpair` and `gamecube`.
 
+Xbox Series X|S devices identified by SDL as Xbox One use the `xboxone` family;
+there is no separate `xboxseries` INI family. A generic Windows XInput route can
+report a different Xbox family. The model-specific section is available when
+SDL retains the device's vendor/product IDs.
+
+The Series Share button uses the capture shortcut when SDL exposes it as
+`misc1` and Steam is not managing that shortcut. XInput alone does not expose
+Share, so its availability depends on the Windows backend and connection.
+
+DualSense Edge uses the `ps5` family, while Xbox Elite and Elite Series 2 use
+`xboxone` when identified in that family. SDL 3.4.16 has mappings for Edge rear
+buttons and Fn buttons, and for the Elite's paddles. They can be remapped with
+`paddle1` through `paddle4` when the active backend exposes them independently.
+Onboard profiles or a generic XInput route may hide or duplicate those inputs.
+Remapping assigns them to existing XInput outputs or bridge shortcuts; it does
+not add extra buttons to the XInput API.
+
 For a supported game use its profile ID, for example `[persona5-royal]` or
 `[persona5-royal.buttons]`. They also accept family and model suffixes, such as
 `[persona5-royal.ps5]` and `[persona5-royal.buttons.054c-0ce6]`. Options are
@@ -72,3 +104,11 @@ applied from general to family to model, then the same order within the game
 profile. Capture destination, shortcut switches and DualSense boost are
 process-wide settings read from the general and game sections without suffixes.
 See [profile IDs and build targets](../src/profiles/profiles.json).
+
+## Sonic 4 Episode II options
+
+Controller slots one and two use fixed RGB colors: cyan (`#00CCEE`) and
+orange (`#FFB252`). This also applies to Episode Metal. Slots three and four
+retain their controller's normal player colors and indicators. The preset
+requires RGB support reported by SDL and does not read character state.
+Fixed/off `Player1LED` through `Player4LED` settings override it.

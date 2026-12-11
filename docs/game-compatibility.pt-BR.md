@@ -2,34 +2,45 @@
 
 [Inglês](game-compatibility.md)
 
-Escolha a versão do XInput e a arquitetura do executável indicadas abaixo. As
-observações descrevem os recursos dos perfis e as cores padrão. Veja o [guia de compilação](build.md)
-e as [opções do INI](configuracao.md).
+Use **standard por padrão**. Escolha **ordinal-only** nos casos indicados na
+tabela, junto da versão do XInput e da arquitetura do executável.
+A standard atende chamadas por nome e por ordinal. Veja a
+[referência técnica](compatibility.md#standard-and-ordinal-only-exports), em inglês.
 
-| Jogo | XInput | Arquitetura | Perfil | Observações |
-| --- | --- | --- | --- | --- |
-| A Way Out | 1.3 | x64 | Sim | Desenhos e símbolos de PlayStation. Os menus compartilhados seguem o jogador 1, e cada jogador vê os símbolos do próprio controle no cooperativo local. Requer a DLL por ordinal e a build Steam 13095794. |
-| Disney/Pixar Toy Story 3 Complete Edition | 1.4 | x64 | Não | |
-| Middle-earth: Shadow of Mordor | 9.1.0 | x64 | Não | |
-| Onimusha: Warlords | 9.1.0 | x64 | Beta | O RGB do primeiro controle acompanha a saúde na build Steam 17777991. |
-| Persona 5 Royal | 1.4 | x64 | Beta | O Auto Find seleciona ícones pela família do controle, inclusive nas configurações de Gamepad. Na build Steam 15515071, o RGB do primeiro controle reage a eventos de batalha e exploração. |
-| Resident Evil 0 | 1.3 | x86 | Sim | O RGB do primeiro controle acompanha a saúde e o envenenamento do personagem ativo na build Steam 17178773, inclusive DualShock 4 e DualSense quando o SDL expõe o RGB. |
-| Sonic & All-Stars Racing Transformed | 1.3 | x86 | Sim | Direciona controles Sony e Nintendo compatíveis para a ponte e usa o ciano padrão dos Sonics. Requer a DLL por ordinal. |
-| Sonic & SEGA All-Stars Racing | 1.3 | x86 | Não | Ciano padrão dos Sonics. |
-| Sonic the Hedgehog 4 Episode I | 1.3 | x86 | Não | Ciano padrão dos Sonics. |
-| Sonic the Hedgehog 4 Episode II | 1.3 | x86 | Não | Ciano padrão dos Sonics. |
+Jogos não listados podem funcionar com a ponte base sem perfil, mas precisam
+ser testados pelo próprio usuário. Um perfil acrescenta recursos de controle
+específicos; não é obrigatório para a entrada e a vibração básicas. Integrações
+beta podem ter cobertura limitada de eventos ou builds.
 
-## Iluminação nos Sonics
+As observações mostram os recursos específicos acrescentados a cada jogo.
+Atalhos compartilhados, vibração comum e cores fixas ficam no
+[guia do INI](configuracao.md). Integrações mais detalhadas têm uma página própria.
 
-O primeiro controle com RGB fica ciano por padrão. O DualSense usa ciano em
-todos os slots e indica o jogador pelos LEDs separados. O DualShock 4 mantém
-as cores padrão de jogador a partir do segundo slot. O INI pode definir outra
-cor em qualquer slot cujo RGB esteja acessível pelo SDL.
+| Jogo | XInput | Arquitetura | Exportação | Perfil | Observações |
+| --- | --- | --- | --- | --- | --- |
+| A Way Out (Steam) | 1.3 | x64 | ordinal-only | Sim | Ícones e desenhos de PlayStation, inclusive no cooperativo local com controles diferentes. [Recursos e configuração](profiles/a-way-out.pt-BR.md). |
+| Disney/Pixar Toy Story 3 Complete Edition | 1.4 | x64 | standard | Não | |
+| Middle-earth: Shadow of Mordor | 9.1.0 | x64 | standard | Não | |
+| Onimusha: Warlords (Steam) | 9.1.0 | x64 | standard | Beta | O RGB do jogador 1 acompanha a saúde na build 17777991; requer RGB disponível no SDL. |
+| Persona 5 Royal (Steam) | 1.4 | x64 | standard | Beta | Auto Find pela família do controle e RGB dinâmico em batalha e exploração. [Recursos e configuração](profiles/persona-5-royal.pt-BR.md). |
+| Resident Evil 0 (Steam) | 1.3 | x86 | standard | Sim | O RGB do jogador 1 acompanha a saúde e o envenenamento do personagem ativo na build 17178773. Requer RGB disponível no SDL, incluindo conexões compatíveis de DualShock 4 e DualSense. |
+| Sonic & All-Stars Racing Transformed | 1.3 | x86 | ordinal-only | Sim | Direciona controles Sony e Nintendo compatíveis para a ponte XInput. |
+| Sonic & SEGA All-Stars Racing | 1.3 | x86 | standard | Não | |
+| Sonic the Hedgehog 4 Episode I | 1.3 | x86 | standard | Desenvolvimento | Entrada e identificação da família do controle no launcher modificado. |
+| Sonic the Hedgehog 4 Episode II | 1.3 | x86 | standard | Desenvolvimento | Entrada e identificação da família do controle no launcher modificado. |
 
-## Configuração por perfil
+## Disponibilidade nas releases
 
-- **A Way Out.** Use `.\Build.ps1 -Profile a-way-out`.
-- **Onimusha: Warlords.** Use `.\Build.ps1 -Profile onimusha-warlords`. O LED de saúde requer um controle com RGB disponível no SDL.
-- **Persona 5 Royal.** Use `.\Build.ps1 -Profile persona5-royal` e selecione Auto Find na opção de exibição dos botões do jogo.
-- **Resident Evil 0.** Use `.\Build.ps1 -Profile resident-evil-0`. A barra indica a saúde em verde, amarelo, laranja e vermelho. Roxo indica envenenamento.
-- **Sonic & All-Stars Racing Transformed.** Use `.\Build.ps1 -Profile transformed`.
+A release pública atual é a **1.0.1**. Os leitores dos launchers modificados do
+Sonic 4 são integrações de desenvolvimento e não estão nas DLLs nem na lista
+de perfis de código dessa release. Um pacote de tradução pode fornecer uma
+build identificada separadamente; siga as instruções desse pacote em vez de
+trocar sua DLL apenas com base nesta tabela.
+
+## Compilação dos perfis
+
+Os perfis compatíveis são incluídos conforme a arquitetura e a versão do XInput.
+Para compilar, veja o [guia de compilação](build.md#profiles-by-architecture-and-xinput-version),
+em inglês. O atalho do perfil seleciona o alvo correspondente; por exemplo,
+`.\Build.ps1 -Profile resident-evil-0` ou `-Profile onimusha-warlords`.
+No Resident Evil 0, a saúde usa verde, amarelo, laranja e vermelho; o veneno usa roxo.
