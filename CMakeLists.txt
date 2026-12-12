@@ -9,6 +9,7 @@ set(CMAKE_C_STANDARD 11)
 set(CMAKE_C_STANDARD_REQUIRED ON)
 set(CMAKE_MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<CONFIG:Debug>:Debug>")
 
+option(XINPUT_BRIDGE_ARCADE_TRIGGERS "Compile experimental arcade trigger components (no automatic activation)" OFF)
 option(XINPUT_BRIDGE_ORDINAL_ONLY "Export XInput 1.3 or 1.4 by ordinal only" OFF)
 option(XINPUT_BRIDGE_DUALSENSE_RUMBLE "Boost weak impulses on DualSense gamepads" OFF)
 option(XINPUT_BRIDGE_STEAM_F12_FIRST "Prefer the Steam overlay F12 screenshot shortcut" OFF)
@@ -256,6 +257,13 @@ add_library(${xinput_target} SHARED ${bridge_core_sources}
     src/core/shortcuts/screenshots.cpp
     src/core/shortcuts/steam_overlay.cpp
     "${production_definition}" "${CMAKE_CURRENT_BINARY_DIR}/license.rc")
+if(XINPUT_BRIDGE_ARCADE_TRIGGERS)
+    target_sources(${xinput_target} PRIVATE
+        src/core/feedback/arcade_triggers.c
+        src/core/feedback/arcade_settings.c
+        src/core/feedback/arcade_sdl.c)
+endif()
+
 target_include_directories(${xinput_target} PRIVATE src "${CMAKE_CURRENT_BINARY_DIR}")
 target_compile_definitions(${xinput_target} PRIVATE ${bridge_core_definitions})
 if(XINPUT_BRIDGE_PERSONA5_ROYAL OR XINPUT_BRIDGE_AWAY_OUT)
