@@ -1,4 +1,14 @@
 {
+  "sonic4-episode1": {
+    "architecture": "x86",
+    "xinput": "1.3",
+    "executable": "Sonic_vis.exe"
+  },
+  "sonic4-episode2": {
+    "architecture": "x86",
+    "xinput": "1.3",
+    "executable": "Sonic.exe"
+  },
   "transformed": {
     "architecture": "x86",
     "xinput": "1.3",

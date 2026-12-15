@@ -140,6 +140,6 @@ void UpdateResidentEvil0Feedback(SDL_Gamepad *pad, unsigned int index, Uint64 no
     if (light == last_light)
         return;
     const Uint8 *rgb = light_colors[light];
-    if (SDL_SetGamepadLED(pad, rgb[0], rgb[1], rgb[2]))
+    if (SetBridgeControllerLed(pad, rgb[0], rgb[1], rgb[2]))
         last_light = light;
 }

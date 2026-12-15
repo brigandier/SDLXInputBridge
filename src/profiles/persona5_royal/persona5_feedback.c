@@ -4,6 +4,7 @@
 #include "persona5_battle.h"
 #include "persona5_world.h"
 #include "core/controller_led.h"
+#include <string.h>
 #include <SDL3/SDL_hints.h>
 
 enum {
@@ -37,6 +38,7 @@ static Uint32 last_color;
 static unsigned int last_character;
 static unsigned int showtime_pair;
 static Uint64 showtime_start;
+
 
 static bool IsPersona5Royal(void)
 {
@@ -79,7 +81,7 @@ void SetPersona5PlayerLight(SDL_Gamepad *pad, unsigned int index)
     fusion_cue_start = 0;
     last_character = 0;
     showtime_pair = 0;
-    last_color = SDL_SetGamepadLED(pad, 255, 0, 0) ? PERSONA5_DEFAULT_RGB : 0xffffffffu;
+    last_color = SetBridgeControllerLed(pad, 255, 0, 0) ? PERSONA5_DEFAULT_RGB : 0xffffffffu;
 }
 
 bool Persona5ShouldObserveBattle(void)
@@ -144,18 +146,14 @@ void UpdatePersona5PlayerLight(SDL_Gamepad *pad, unsigned int index, Uint64 now)
     Uint32 color = battle.active ? PERSONA5_DEFAULT_RGB : world.rgb;
     unsigned int brightness = 100;
     if (!battle.active && world.reaper_nearby) {
-
         color = PERSONA_REAPER_RGB;
         brightness = PulseBrightness(now - reaper_cue_start);
     } else if (!battle.active && world.fusion_warning && world.mementos) {
-
         color = PERSONA_MEMENTOS_ALERT_RGB;
         brightness = PulseBrightness(now - fusion_cue_start);
     } else if (!battle.active && world.fusion_warning && now - fusion_cue_start < PERSONA_FUSION_CUE_MS) {
-
         color = PERSONA5_FUSION_WARNING_RGB;
     } else if (world.palace_alert) {
-
         static const Uint32 flashes[] = {
             0xd00000, 0x380000, 0xd00000, 0x380000,
             0x0040d0, 0x001038, 0x0040d0, 0x001038
@@ -173,50 +171,41 @@ void UpdatePersona5PlayerLight(SDL_Gamepad *pad, unsigned int index, Uint64 now)
     unsigned int character = battle.character;
     const Uint64 showtime_elapsed = now - showtime_start;
     if (battle.all_out_impact) {
-
         color = 0xffffff;
         brightness = PERSONA_LED_MAX_PERCENT;
         character = 0;
     } else if (battle.victory) {
-
         color = PERSONA_VICTORY_RGB;
         brightness = PERSONA_LED_MAX_PERCENT;
         character = 0;
     } else if (battle.hold_up_wait) {
-
         color = 0xffffff;
         brightness = PERSONA_HOLD_UP_BRIGHTNESS;
         character = 0;
     } else if (showtime_pair && showtime_elapsed < PERSONA_SHOWTIME_DURATION_MS) {
         const bool second = (showtime_elapsed / PERSONA_SHOWTIME_COLOR_MS) % 2 != 0;
         const unsigned int member = second ? (showtime_pair & 15) : (showtime_pair >> 4);
-
         color = character_colors[member];
         brightness = PERSONA_LED_MAX_PERCENT;
         character = 0;
     } else if (battle.futaba_flash) {
-
         color = PERSONA_FUTABA_RGB;
         brightness = PERSONA_LED_MAX_PERCENT;
         character = 0;
     } else if (battle.baton_pair) {
-
         const unsigned int from = battle.baton_pair >> 4;
         const unsigned int to = battle.baton_pair & 15;
         color = BlendColor(character_colors[from], character_colors[to], battle.baton_percent);
         brightness = PERSONA_LED_MAX_PERCENT;
         character = 0;
     } else if (battle.weakness_color) {
-
         color = battle.weakness_color;
         brightness = PERSONA_LED_MAX_PERCENT;
         character = 0;
     } else if (battle.opening) {
-
         color = battle.opening == PERSONA5_PARTY_AMBUSH ? 0xff300e : 0xffbf00;
         brightness = PERSONA_LED_MAX_PERCENT;
     } else if (character < SDL_arraysize(character_colors) && character_colors[character]) {
-
         color = character_colors[character];
         if (character != last_character)
             pulse_start = now;
@@ -228,6 +217,6 @@ void UpdatePersona5PlayerLight(SDL_Gamepad *pad, unsigned int index, Uint64 now)
     const Uint8 green = (Uint8)(((color >> 8) & 255) * brightness / 100);
     const Uint8 blue = (Uint8)((color & 255) * brightness / 100);
     const Uint32 rgb = (Uint32)red << 16 | (Uint32)green << 8 | blue;
-    if (rgb != last_color && SDL_SetGamepadLED(pad, red, green, blue))
+    if (rgb != last_color && SetBridgeControllerLed(pad, red, green, blue))
         last_color = rgb;
 }

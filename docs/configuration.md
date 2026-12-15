@@ -24,10 +24,22 @@ every slot. The small LEDs follow the bridge's player number. The DualShock 4
 uses SDL's blue, red, green and pink player colors. A game profile can supply
 its own color for either controller.
 
-## Built-in lighting defaults
+## RGB recovery after reconnecting
 
-The per-slot racing palette and Episode II cyan/orange palette below require
-development builds; they are not part of the public 1.0.1 release.
+The bridge remembers the latest requested RGB for each
+connected bridge slot and periodically reapplies it while the game polls input.
+This also covers a light reset without a reported disconnect. A fixed INI color
+or `off` remains authoritative; recovery uses the latest profile color instead
+of restarting the profile or restoring its initial color. Unsupported RGB
+devices receive no RGB output.
+
+Recovery respects SDL's five-second cache for identical LED requests, so it can
+take several seconds after the device is ready. A fully disconnected device
+gets fresh settings on reopening; its old RGB state is not inherited by a
+replacement controller. Player indices and player-indicator assignments retain
+their existing behavior. This does not provide runtime INI reloading.
+
+## Built-in lighting defaults
 
 All-Stars Racing and All-Stars Racing Transformed use cyan, magenta, yellow
 and green for bridge slots one through four on SDL RGB-capable controllers.
@@ -68,7 +80,10 @@ Screenshot=y
 
 The first block uses Share/Create as Back on DualSense. The second sends Xbox
 Series Share as Y and puts capture on the top face button for that model.
-Extra buttons act as sources for XInput or bridge shortcuts.
+Extra buttons act as sources for XInput or bridge shortcuts. Add `Extra` to
+a digital XInput output key to add a second input while retaining the
+primary binding. For example, `AExtra=paddle1` makes the right rear button on
+a DualSense Edge also press A. `off` or `auto` clears the extra binding.
 
 ## Controller and game sections
 

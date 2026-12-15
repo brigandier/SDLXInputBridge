@@ -25,17 +25,15 @@ Atalhos compartilhados, vibração comum e cores fixas ficam no
 | Persona 5 Royal (Steam) | 1.4 | x64 | standard | Beta | Auto Find pela família do controle e RGB dinâmico em batalha e exploração. [Recursos e configuração](profiles/persona-5-royal.pt-BR.md). |
 | Resident Evil 0 (Steam) | 1.3 | x86 | standard | Sim | O RGB do jogador 1 acompanha a saúde e o envenenamento do personagem ativo na build 17178773. Requer RGB disponível no SDL, incluindo conexões compatíveis de DualShock 4 e DualSense. |
 | Sonic & All-Stars Racing Transformed | 1.3 | x86 | ordinal-only | Sim | Direciona controles Sony e Nintendo compatíveis para a ponte XInput. |
-| Sonic & SEGA All-Stars Racing | 1.3 | x86 | standard | Não | |
-| Sonic the Hedgehog 4 Episode I | 1.3 | x86 | standard | Desenvolvimento | Entrada e identificação da família do controle no launcher modificado. |
-| Sonic the Hedgehog 4 Episode II | 1.3 | x86 | standard | Desenvolvimento | Entrada e identificação da família do controle no launcher modificado. |
+| Sonic & SEGA All-Stars Racing (2010) | 1.3 | x86 | standard | Beta (separada) | A build pública inclui suporte básico aos controles e RGB por jogador. A háptica contextual segue em uma beta separada. |
+| Sonic the Hedgehog 4 Episode I | 1.3 | x86 | standard | Sim | Entrada e identificação da família do controle no launcher modificado. [API do launcher](launcher-api.pt-BR.md). |
+| Sonic the Hedgehog 4 Episode II | 1.3 | x86 | standard | Sim | Entrada e identificação da família do controle no launcher modificado. [API do launcher](launcher-api.pt-BR.md). |
 
 ## Disponibilidade nas releases
 
-A release pública atual é a **1.0.1**. Os leitores dos launchers modificados do
-Sonic 4 são integrações de desenvolvimento e não estão nas DLLs nem na lista
-de perfis de código dessa release. Um pacote de tradução pode fornecer uma
-build identificada separadamente; siga as instruções desse pacote em vez de
-trocar sua DLL apenas com base nesta tabela.
+A release pública é a **1.0.2**. As DLLs x86 XInput 1.3 incluem os leitores
+dos launchers modificados do Sonic 4. Quando um pacote de tradução ou launcher
+exigir uma DLL específica, siga as instruções desse pacote.
 
 ## Compilação dos perfis
 

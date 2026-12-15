@@ -130,6 +130,6 @@ void UpdateOnimushaFeedback(SDL_Gamepad *pad, unsigned int index, Uint64 now)
         return;
 
     const Uint8 *rgb = colors[light];
-    if (SDL_SetGamepadLED(pad, rgb[0], rgb[1], rgb[2]))
+    if (SetBridgeControllerLed(pad, rgb[0], rgb[1], rgb[2]))
         applied_light = light;
 }

@@ -7,9 +7,13 @@
 #include "shortcuts/screenshots.h"
 #include "shortcuts/steam_overlay.h"
 #include "community_gamepads.h"
+#include "controller_led.h"
 #include "controller_slots.h"
 #include "rumble.h"
 #include "settings.h"
+#ifdef XINPUT_BRIDGE_SONIC4_LAUNCHER
+#include "launcher_input.h"
+#endif
 #include "profiles/game_profiles.h"
 #include "profiles/led_presets/led_presets.h"
 #include <SDL3/SDL.h>
@@ -121,6 +125,7 @@ static ULONGLONG RefreshSlots(void)
     for (int i = 0; i < XUSER_MAX_COUNT; ++i) {
         struct Slot *slot = &slots[i];
         if (slot->pad && !SDL_GamepadConnected(slot->pad)) {
+            ForgetBridgeControllerLed(i);
             SDL_CloseGamepad(slot->pad);
             // Clear the old ID and vibration. The next player must never
             // inherit the disconnected controller's haptic request.
@@ -128,6 +133,8 @@ static ULONGLONG RefreshSlots(void)
             discover_at = 0;
         }
         vacant |= slot->pad == NULL;
+        if (slot->pad)
+            RefreshBridgeControllerLed(slot->pad);
         if (slot->pad && slot->rumble.refresh_at && now >= slot->rumble.refresh_at)
             ApplyGamepadRumble(slot->pad, i, &slot->rumble, enabled != FALSE, now);
     }
@@ -152,6 +159,7 @@ static ULONGLONG RefreshSlots(void)
             if (slot->pad) {
                 slot->id = ids[i];
                 slot->packet = 1;
+                RegisterBridgeControllerLed(slot->pad, free_slot);
                 InitControllerShortcuts(&slot->shortcuts, slot->pad);
                 slot->fixed_led = LoadBridgePlayerSettings(slot->pad, free_slot);
                 SetDefaultBridgePlayerLed(slot->pad, free_slot, !slot->fixed_led);
@@ -200,14 +208,19 @@ static BYTE ScaleTrigger(SHORT value)
     return value <= 0 ? 0 : (BYTE)((value * 255 + 16383) / 32767);
 }
 
+static bool ReadMappedButton(SDL_Gamepad *pad, SDL_GamepadButton button)
+{
+    return button != SDL_GAMEPAD_BUTTON_INVALID && SDL_GetGamepadButton(pad, button);
+}
+
 static XINPUT_GAMEPAD ReadGamepad(const struct Slot *slot)
 {
     XINPUT_GAMEPAD pad = {0};
     if (!enabled)
         return pad;
     for (int i = 0; i < (int)ARRAYSIZE(button_masks); ++i)
-        if (button_masks[i] && slot->shortcuts.buttons[i] != SDL_GAMEPAD_BUTTON_INVALID &&
-            SDL_GetGamepadButton(slot->pad, slot->shortcuts.buttons[i]))
+        if (button_masks[i] && (ReadMappedButton(slot->pad, slot->shortcuts.buttons[i]) ||
+            ReadMappedButton(slot->pad, slot->shortcuts.extra_buttons[i])))
             pad.wButtons |= button_masks[i];
     pad.sThumbLX = SDL_GetGamepadAxis(slot->pad, SDL_GAMEPAD_AXIS_LEFTX);
     pad.sThumbLY = InvertY(SDL_GetGamepadAxis(slot->pad, SDL_GAMEPAD_AXIS_LEFTY));
@@ -219,6 +232,41 @@ static XINPUT_GAMEPAD ReadGamepad(const struct Slot *slot)
         pad.bRightTrigger = ScaleTrigger(SDL_GetGamepadAxis(slot->pad, slot->shortcuts.triggers[1]));
     return pad;
 }
+
+#ifdef XINPUT_BRIDGE_SONIC4_LAUNCHER
+bool ReadBridgeLauncherInput(struct BridgeLauncherInput *input)
+{
+    *input = (struct BridgeLauncherInput){0};
+    AcquireSRWLockExclusive(&lock);
+    InitBackend();
+    if (backend == SDL_INPUT) {
+        RefreshSlots();
+        for (unsigned int index = 0; index < XUSER_MAX_COUNT; ++index) {
+            SDL_Gamepad *pad = slots[index].pad;
+            if (!pad)
+                continue;
+            input->state = ReadGamepad(&slots[index]);
+            input->type = SDL_GetRealGamepadType(pad);
+            if (input->type == SDL_GAMEPAD_TYPE_UNKNOWN || input->type == SDL_GAMEPAD_TYPE_STANDARD)
+                input->type = SDL_GetGamepadType(pad);
+            input->vendor = SDL_GetGamepadVendor(pad);
+            ReleaseSRWLockExclusive(&lock);
+            return true;
+        }
+        ReleaseSRWLockExclusive(&lock);
+        return false;
+    }
+    ReleaseSRWLockExclusive(&lock);
+    XINPUT_STATE state;
+    for (DWORD index = 0; native_state && index < XUSER_MAX_COUNT; ++index) {
+        if (native_state(index, &state) == ERROR_SUCCESS) {
+            input->state = state.Gamepad;
+            return true;
+        }
+    }
+    return false;
+}
+#endif
 
 static bool GamepadChanged(XINPUT_GAMEPAD a, XINPUT_GAMEPAD b)
 {

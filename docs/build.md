@@ -38,14 +38,34 @@ includes every profile that matches that pair. See the
 Direct CMake builds use the same [profile definitions](../src/profiles/profiles.json).
 Set `XINPUT_BRIDGE_PROFILE=generic` for a core-only CMake build.
 
+## Sonic 4 launcher interface
+
+XInput 1.3 x86 builds with compatible profiles expose `Sonic4ReadController`
+at ordinal 101 and `Sonic4PadStreamW` at ordinal 102. These names remain
+available in the ordinal-only variant. The game's XInput ordinals 2–5 retain
+their existing behavior. Use `-Profile sonic4-episode1` or
+`-Profile sonic4-episode2` to select this architecture and API pair.
+
+The direct call returns the controller family in the high word and held
+XInput buttons in the low word. Families are 0 for disconnected, 1 for Xbox,
+2 for PlayStation, 3 for Nintendo and 4 for unknown. The first connected slot
+provides the sample. Stick navigation uses a threshold of 18000.
+
+The streaming callback runs in the 32-bit `rundll32.exe` host with redirected
+stdin and stdout. It emits ASCII lines containing a family token, held buttons
+and newly pressed buttons. Family tokens are `none`, `original`, `ps3`,
+`nintendo` and `unknown`. Directional repeat starts after 325 ms and repeats
+every 145 ms. Closing the input pipe terminates the callback. Each helper
+process owns its controller handles, independently of the game process.
+
 ## Release packages
 
 GitHub Releases has one release per bridge version, with two ZIP archives.
 
-- `SDLXInputBridge-1.0.1-standard.zip` includes XInput 1.3, 1.4, and 9.1.0
+- `SDLXInputBridge-1.0.2-standard.zip` includes XInput 1.3, 1.4, and 9.1.0
   for both x86 and x64. It exports functions by name and ordinal.
-- `SDLXInputBridge-1.0.1-ordinal-only.zip` includes XInput 1.3 for x86 and
-  x64 and XInput 1.4 for x64. It exports functions by ordinal.
+- `SDLXInputBridge-1.0.2-ordinal-only.zip` includes XInput 1.3 for x86 and
+  x64 and XInput 1.4 for x64. It exports XInput functions by ordinal.
 
 Inside each ZIP, the folders identify the XInput DLL and architecture. For
 example, use `xinput1_3/x64/xinput1_3.dll` for a 64-bit game that loads
@@ -57,10 +77,10 @@ optional INI example, the MIT license, and the third-party notices.
 
 Windows file properties show SDL XInput Bridge as the product, MANAWALUA (MWL)
 as the company, and Brigandier in the credits. The default product version is
-`1.0.1`. Use `-ProductVersion` to stamp another version.
+`1.0.2`. Use `-ProductVersion` to stamp another version.
 
 ```powershell
-.\Build.ps1 -ProductVersion 1.0.1
+.\Build.ps1 -ProductVersion 1.0.2
 ```
 
 `-XInputVersion` selects the Windows API and the DLL filename.
@@ -104,6 +124,12 @@ ordinal-only build exposes entries
 ```powershell
 .\Build.ps1 -Architecture x86 -OrdinalOnly
 ```
+
+## Launcher integration
+
+Launchers can check the optional [controller API](launcher-api.md) instead of
+requiring a particular bridge hash. The API guide describes version negotiation,
+legacy compatibility and module lifetime. The x86 XInput 1.3 binaries expose this separate launcher interface.
 
 ## DualSense vibration
 

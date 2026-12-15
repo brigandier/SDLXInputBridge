@@ -150,5 +150,5 @@ void ConfigureTransformedController(SDL_Gamepad *pad, int index, bool default_rg
     if (original_search)
         SDL_SetGamepadPlayerIndex(pad, index);
     if (default_rgb)
-        ApplyLedPreset(pad, index, &sonic_cyan_led);
+        ApplyLedPreset(pad, index, &racing_player_leds);
 }

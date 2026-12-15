@@ -29,6 +29,11 @@ void InitControllerShortcuts(struct ControllerShortcuts *shortcuts, SDL_Gamepad 
             SDL_GAMEPAD_BUTTON_TOUCHPAD : (SDL_GamepadButton)i;
         shortcuts->buttons[i] = binding == SDL_GAMEPAD_BUTTON_INVALID ||
             (binding != SDL_GAMEPAD_BUTTON_COUNT && SDL_GamepadHasButton(pad, binding)) ? binding : fallback;
+        const SDL_GamepadButton extra = bindings.extra_buttons[i];
+        shortcuts->extra_buttons[i] = shortcuts->buttons[i] != SDL_GAMEPAD_BUTTON_INVALID &&
+            extra != SDL_GAMEPAD_BUTTON_INVALID && extra != SDL_GAMEPAD_BUTTON_COUNT &&
+            extra != shortcuts->buttons[i] && SDL_GamepadHasButton(pad, extra) ?
+            extra : SDL_GAMEPAD_BUTTON_INVALID;
     }
 
     SDL_GamepadButton guide = shortcuts->buttons[SDL_GAMEPAD_BUTTON_GUIDE];
@@ -44,9 +49,9 @@ void InitControllerShortcuts(struct ControllerShortcuts *shortcuts, SDL_Gamepad 
 
     // Game inputs take precedence if a shortcut shares their physical button.
     for (int i = 0; i <= SDL_GAMEPAD_BUTTON_DPAD_RIGHT; ++i) {
-        if (shortcuts->buttons[i] == capture)
+        if (shortcuts->buttons[i] == capture || shortcuts->extra_buttons[i] == capture)
             capture = SDL_GAMEPAD_BUTTON_INVALID;
-        if (shortcuts->buttons[i] == guide)
+        if (shortcuts->buttons[i] == guide || shortcuts->extra_buttons[i] == guide)
             guide = SDL_GAMEPAD_BUTTON_INVALID;
     }
     if (capture == guide)

@@ -24,10 +24,23 @@ e os LEDs pequenos indicam o jogador. No DualShock 4, o SDL usa azul, vermelho,
 verde e rosa conforme a ordem dos jogadores. O perfil ativo pode definir uma
 cor própria para cada controle.
 
-## Cores padrão incluídas
+## Recuperação do RGB após reconectar
 
-As paletas por slot dos jogos de corrida e ciano/laranja do Episode II abaixo
-exigem builds de desenvolvimento; elas não fazem parte da release pública 1.0.1.
+A ponte guarda o último RGB pedido
+para cada slot conectado e o reaplica periodicamente enquanto o jogo consulta
+a entrada. Isso também cobre o reset da luz sem uma desconexão detectada.
+A cor fixa ou `off` do INI continua tendo prioridade. A recuperação usa a cor
+mais recente do perfil, sem reiniciá-lo ou voltar à sua cor inicial. Controles
+sem capacidade RGB não recebem saída RGB.
+
+A recuperação respeita o cache de cinco segundos do SDL para pedidos de cor
+idênticos; por isso, pode levar alguns segundos após o dispositivo ficar pronto.
+Após desconexão completa, as configurações são reaplicadas na abertura e o
+estado RGB antigo não passa para um controle substituto. A atribuição dos
+índices e dos indicadores de jogador mantém o comportamento existente. Isso
+não adiciona recarregamento do INI durante a execução.
+
+## Cores padrão incluídas
 
 All-Stars Racing e All-Stars Racing Transformed usam ciano, magenta, amarelo
 e verde nos slots um a quatro, em controles com RGB disponível no SDL.
@@ -68,7 +81,11 @@ Screenshot=y
 
 O primeiro bloco usa Share/Create como Back no DualSense. O segundo faz Share
 enviar Y e coloca a captura no botão superior desse modelo de Xbox Series.
-Botões extras podem acionar saídas XInput ou atalhos da ponte.
+Botões extras podem acionar saídas XInput ou atalhos da ponte. Acrescente
+`Extra` à chave de uma saída digital XInput para adicionar uma segunda entrada
+e manter a principal. Por exemplo, `AExtra=paddle1` faz o botão traseiro
+direito do DualSense Edge também acionar A. Use `off` ou `auto` para limpar
+o mapeamento extra.
 
 ## Seções por controle e jogo
 

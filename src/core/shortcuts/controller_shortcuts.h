@@ -4,6 +4,7 @@
 
 struct ControllerShortcuts {
     SDL_GamepadButton buttons[SDL_GAMEPAD_BUTTON_DPAD_RIGHT + 1];
+    SDL_GamepadButton extra_buttons[SDL_GAMEPAD_BUTTON_DPAD_RIGHT + 1];
     SDL_GamepadAxis triggers[2];
     SDL_GamepadButton guide_button;
     SDL_GamepadButton screenshot_button;

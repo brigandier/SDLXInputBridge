@@ -18,8 +18,9 @@ set(XINPUT_BRIDGE_PROFILE "" CACHE STRING "Profile build shortcut (auto selects 
 set(XINPUT_BRIDGE_PERSONA5_AUTOFIND "AUTO" CACHE STRING "Persona Auto Find (AUTO enables it when Persona is included)")
 set(MINHOOK_SOURCE_DIR "" CACHE PATH "Local MinHook 1.3.4 source tree for optional game profiles")
 set(XINPUT_BRIDGE_VERSION "" CACHE STRING "XInput DLL version (empty defaults to 1.3 or the profile shortcut's version)")
-set(XINPUT_BRIDGE_PRODUCT_VERSION "1.0.1" CACHE STRING "Bridge product version (MAJOR.MINOR.PATCH with optional -beta suffix)")
+set(XINPUT_BRIDGE_PRODUCT_VERSION "1.0.2" CACHE STRING "Bridge product version (MAJOR.MINOR.PATCH with optional -beta suffix)")
 set(SDL_SOURCE_DIR "" CACHE PATH "Local SDL 3.4.16 source tree for an offline build")
+
 
 set(legacy_profile "")
 if(XINPUT_BRIDGE_TRANSFORMED)
@@ -200,6 +201,7 @@ configure_file(src/resources/community_gamepads.rc.in community_gamepads.rc @ONL
 set(bridge_core_sources
     src/core/bridge.c
     src/core/community_gamepads.c
+    src/core/controller_led.c
     src/core/rumble.c
     src/core/settings.c
     src/core/shortcuts/controller_shortcuts.c
@@ -243,6 +245,11 @@ if("resident-evil-0" IN_LIST compatible_profiles)
     list(APPEND bridge_core_sources src/profiles/resident_evil_0/re0_feedback.c)
     list(APPEND bridge_core_definitions XINPUT_BRIDGE_RESIDENT_EVIL_0 XINPUT_BRIDGE_PROFILE_FEEDBACK)
 endif()
+if("sonic4-episode1" IN_LIST compatible_profiles OR "sonic4-episode2" IN_LIST compatible_profiles)
+    list(APPEND bridge_core_sources src/core/launcher_api.c
+        src/profiles/sonic4/launcher.c)
+    list(APPEND bridge_core_definitions XINPUT_BRIDGE_SONIC4_LAUNCHER)
+endif()
 set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS "${bridge_definition}")
 file(READ "${bridge_definition}" bridge_exports)
 string(REPLACE "LIBRARY xinput1_3" "LIBRARY ${xinput_target}" bridge_exports "${bridge_exports}")
@@ -251,11 +258,17 @@ set(production_exports "${bridge_exports}")
 if(XINPUT_BRIDGE_ORDINAL_ONLY)
     string(REGEX REPLACE "( @[0-9]+)" "\\1 NONAME" production_exports "${bridge_exports}")
 endif()
+if("sonic4-episode1" IN_LIST compatible_profiles OR "sonic4-episode2" IN_LIST compatible_profiles)
+    set(launcher_exports "    Sonic4ReadController=_Sonic4ReadController@0 @1003\n    Sonic4PadStreamW=_Sonic4PadStreamW@16 @1004\n    SDLXInputBridgeGetLauncherAbiVersion=_SDLXInputBridgeGetLauncherAbiVersion@0 @1001\n    SDLXInputBridgeReadController=_SDLXInputBridgeReadController@0 @1002\n")
+    string(APPEND bridge_exports "${launcher_exports}")
+    string(APPEND production_exports "${launcher_exports}")
+endif()
 file(CONFIGURE OUTPUT "${production_definition}" CONTENT "${production_exports}" @ONLY)
 add_library(${xinput_target} SHARED ${bridge_core_sources}
     src/core/shortcuts/screenshots.cpp
     src/core/shortcuts/steam_overlay.cpp
     "${production_definition}" "${CMAKE_CURRENT_BINARY_DIR}/license.rc")
+
 target_include_directories(${xinput_target} PRIVATE src "${CMAKE_CURRENT_BINARY_DIR}")
 target_compile_definitions(${xinput_target} PRIVATE ${bridge_core_definitions})
 if(XINPUT_BRIDGE_PERSONA5_ROYAL OR XINPUT_BRIDGE_AWAY_OUT)

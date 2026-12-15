@@ -4,17 +4,23 @@
 #include "led_presets.h"
 #include "core/controller_led.h"
 
-const struct LedPreset sonic_cyan_led = {0, 204, 238, true};
+const struct LedPreset sonic_cyan_led = {{{0, 204, 238}}, false, true};
+const struct LedPreset racing_player_leds = {
+    {{0, 204, 238}, {255, 0, 255}, {255, 221, 0}, {0, 255, 0}}, true, false
+};
+static const struct LedPreset sonic4_coop_led = {
+    {{0, 204, 238}, {255, 178, 82}}, true, false, 2
+};
 
-// Games whose only integration is a fixed RGB color belong here.
+// Fixed RGB defaults belong in this shared catalogue.
 static const struct {
     const wchar_t *executable;
     const struct LedPreset *preset;
 } shared_led_presets[] = {
-    {L"Sonic & SEGA All-Stars Racing.exe", &sonic_cyan_led},
+    {L"Sonic & SEGA All-Stars Racing.exe", &racing_player_leds},
     {L"Sonic_vis.exe", &sonic_cyan_led},
     {L"Sonic_xp.exe", &sonic_cyan_led},
-    {L"Sonic.exe", &sonic_cyan_led}
+    {L"Sonic.exe", &sonic4_coop_led}
 };
 
 static const struct LedPreset *active_preset;
@@ -38,9 +44,14 @@ void LoadSharedLedPreset(void)
 
 void ApplyLedPreset(SDL_Gamepad *pad, unsigned int index, const struct LedPreset *preset)
 {
-    if ((index == 0 || (preset->all_dualsense_slots &&
-            SDL_GetRealGamepadType(pad) == SDL_GAMEPAD_TYPE_PS5)) && GamepadHasRgbLed(pad))
-        SDL_SetGamepadLED(pad, preset->red, preset->green, preset->blue);
+    if (index >= 4 || (preset->player_count && index >= preset->player_count))
+        return;
+    if ((preset->per_player || index == 0 || (preset->all_dualsense_slots &&
+            SDL_GetRealGamepadType(pad) == SDL_GAMEPAD_TYPE_PS5)))
+    {
+        const Uint8 *rgb = preset->colors[preset->per_player ? index : 0];
+        SetBridgeControllerLed(pad, rgb[0], rgb[1], rgb[2]);
+    }
 }
 
 void ApplySharedLedPreset(SDL_Gamepad *pad, unsigned int index)

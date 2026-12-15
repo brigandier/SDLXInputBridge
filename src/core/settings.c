@@ -183,8 +183,14 @@ static SDL_GamepadButton ReadButtonBinding(const wchar_t *path, const wchar_t *s
 
 static void ReadButtonSection(const wchar_t *section, struct BridgeBindings *bindings)
 {
-    for (unsigned int i = 0; i < ARRAYSIZE(button_keys); ++i)
+    for (unsigned int i = 0; i < ARRAYSIZE(button_keys); ++i) {
         bindings->buttons[i] = ReadButtonBinding(settings_path, section, button_keys[i], bindings->buttons[i]);
+        if (i != SDL_GAMEPAD_BUTTON_GUIDE) {
+            wchar_t key[24];
+            swprintf_s(key, ARRAYSIZE(key), L"%lsExtra", button_keys[i]);
+            bindings->extra_buttons[i] = ReadButtonBinding(settings_path, section, key, bindings->extra_buttons[i]);
+        }
+    }
     bindings->screenshot = ReadButtonBinding(settings_path, section, L"Screenshot", bindings->screenshot);
 
     static const wchar_t *const trigger_keys[] = {L"LT", L"RT"};
@@ -248,8 +254,10 @@ static struct ControllerSections GetControllerSections(SDL_Gamepad *pad, bool bu
 struct BridgeBindings ReadBridgeBindings(SDL_Gamepad *pad)
 {
     struct BridgeBindings bindings;
-    for (unsigned int i = 0; i < ARRAYSIZE(bindings.buttons); ++i)
+    for (unsigned int i = 0; i < ARRAYSIZE(bindings.buttons); ++i) {
         bindings.buttons[i] = SDL_GAMEPAD_BUTTON_COUNT;
+        bindings.extra_buttons[i] = SDL_GAMEPAD_BUTTON_INVALID;
+    }
     bindings.screenshot = SDL_GAMEPAD_BUTTON_COUNT;
     bindings.triggers[0] = SDL_GAMEPAD_AXIS_LEFT_TRIGGER;
     bindings.triggers[1] = SDL_GAMEPAD_AXIS_RIGHT_TRIGGER;
@@ -277,7 +285,7 @@ void SetDefaultBridgePlayerLed(SDL_Gamepad *pad, unsigned int index, bool defaul
                SDL_GetBooleanProperty(props, SDL_PROP_GAMEPAD_CAP_PLAYER_LED_BOOLEAN, false)) {
         SDL_SetGamepadPlayerIndex(pad, index);
         if (rgb && default_rgb)
-            SDL_SetGamepadLED(pad, 0, 0, 64);
+            SetBridgeControllerLed(pad, 0, 0, 64);
     }
 }
 
@@ -293,8 +301,8 @@ bool LoadBridgePlayerSettings(SDL_Gamepad *pad, unsigned int index)
 void ApplyBridgePlayerLedOverride(SDL_Gamepad *pad, unsigned int index)
 {
     const uint32_t rgb = players[index].led;
-    if (rgb != LED_AUTOMATIC && GamepadHasRgbLed(pad))
-        SDL_SetGamepadLED(pad, (Uint8)(rgb >> 16), (Uint8)(rgb >> 8), (Uint8)rgb);
+    if (rgb != LED_AUTOMATIC)
+        SetBridgeControllerLedOverride(pad, (Uint8)(rgb >> 16), (Uint8)(rgb >> 8), (Uint8)rgb);
 }
 
 unsigned int BridgeRumblePercent(unsigned int index)
