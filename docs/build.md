@@ -76,8 +76,8 @@ optional INI example, the MIT license, and the third-party notices.
 ## DLL version information
 
 Windows file properties show SDL XInput Bridge as the product, MANAWALUA (MWL)
-as the company, and Brigandier in the credits. The default product version is
-`1.0.2`. Use `-ProductVersion` to stamp another version.
+as the company, and Brigandier in the credits. The development product version is
+`1.0.3-beta.1`. Use `-ProductVersion` to stamp another version.
 
 ```powershell
 .\Build.ps1 -ProductVersion 1.0.2

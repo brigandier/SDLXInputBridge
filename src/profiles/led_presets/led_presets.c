@@ -8,6 +8,9 @@ const struct LedPreset sonic_cyan_led = {{{0, 204, 238}}, false, true};
 const struct LedPreset racing_player_leds = {
     {{0, 204, 238}, {255, 0, 255}, {255, 221, 0}, {0, 255, 0}}, true, false
 };
+static const struct LedPreset team_sonic_player_leds = {
+    {{54, 156, 239}, {102, 196, 64}, {244, 196, 48}, {230, 69, 69}}, true, false
+};
 static const struct LedPreset sonic4_coop_led = {
     {{0, 204, 238}, {255, 178, 82}}, true, false, 2
 };
@@ -18,6 +21,7 @@ static const struct {
     const struct LedPreset *preset;
 } shared_led_presets[] = {
     {L"Sonic & SEGA All-Stars Racing.exe", &racing_player_leds},
+    {L"GameApp_PcDx11_x64Final.exe", &team_sonic_player_leds},
     {L"Sonic_vis.exe", &sonic_cyan_led},
     {L"Sonic_xp.exe", &sonic_cyan_led},
     {L"Sonic.exe", &sonic4_coop_led}

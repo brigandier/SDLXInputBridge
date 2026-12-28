@@ -26,6 +26,7 @@ Atalhos compartilhados, vibração comum e cores fixas ficam no
 | Resident Evil 0 (Steam) | 1.3 | x86 | standard | Sim | O RGB do jogador 1 acompanha a saúde e o envenenamento do personagem ativo na build 17178773. Requer RGB disponível no SDL, incluindo conexões compatíveis de DualShock 4 e DualSense. |
 | Sonic & All-Stars Racing Transformed | 1.3 | x86 | ordinal-only | Sim | Direciona controles Sony e Nintendo compatíveis para a ponte XInput. |
 | Sonic & SEGA All-Stars Racing (2010) | 1.3 | x86 | standard | Beta (separada) | A build pública inclui suporte básico aos controles e RGB por jogador. A háptica contextual segue em uma beta separada. |
+| Team Sonic Racing (Steam) | 1.3 | x64 | standard | Beta (código-fonte) | Recuperação de slots SDL para entrada e vibração, com componente opcional de seleção DirectInput. [Recursos e uso](profiles/team-sonic-racing.pt-BR.md). |
 | Sonic the Hedgehog 4 Episode I | 1.3 | x86 | standard | Sim | Entrada e identificação da família do controle no launcher modificado. [API do launcher](launcher-api.pt-BR.md). |
 | Sonic the Hedgehog 4 Episode II | 1.3 | x86 | standard | Sim | Entrada e identificação da família do controle no launcher modificado. [API do launcher](launcher-api.pt-BR.md). |
 

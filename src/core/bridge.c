@@ -14,6 +14,9 @@
 #ifdef XINPUT_BRIDGE_SONIC4_LAUNCHER
 #include "launcher_input.h"
 #endif
+#ifdef XINPUT_BRIDGE_TEAM_SONIC_RACING
+#include "profiles/team_sonic_racing/route.h"
+#endif
 #include "profiles/game_profiles.h"
 #include "profiles/led_presets/led_presets.h"
 #include <SDL3/SDL.h>
@@ -176,26 +179,37 @@ static ULONGLONG RefreshSlots(void)
 }
 
 #ifdef XINPUT_BRIDGE_GAME_PROFILES
-bool BridgeHasController(uint16_t vendor, uint16_t product)
+static DWORD ControllerSlotMask(uint16_t vendor, uint16_t product)
 {
     // Leave the caller's input route available if we cannot confirm a slot.
     if (!TryAcquireSRWLockExclusive(&lock))
         return false;
     InitBackend();
-    bool result = false;
+    DWORD result = 0;
     if (backend == SDL_INPUT) {
         RefreshSlots();
         for (int i = 0; i < XUSER_MAX_COUNT; ++i) {
             SDL_Gamepad *pad = slots[i].pad;
             if (pad && SDL_GetGamepadVendor(pad) == vendor && SDL_GetGamepadProduct(pad) == product) {
-                result = true;
-                break;
+                result |= 1u << i;
             }
         }
     }
     ReleaseSRWLockExclusive(&lock);
     return result;
 }
+
+bool BridgeHasController(uint16_t vendor, uint16_t product)
+{
+    return ControllerSlotMask(vendor, product) != 0;
+}
+
+#ifdef XINPUT_BRIDGE_TEAM_SONIC_RACING
+DWORD BridgeControllerMask(uint16_t vendor, uint16_t product)
+{
+    return ControllerSlotMask(vendor, product);
+}
+#endif
 #endif
 
 static SHORT InvertY(SHORT value)
@@ -319,7 +333,7 @@ bool BridgeHasOnlyPlayStationControllers(void)
 }
 #endif
 
-DWORD WINAPI ReadPad(DWORD index, XINPUT_STATE *out)
+static DWORD ReadSdlOrNativeState(DWORD index, XINPUT_STATE *out, bool sdl_only)
 {
     if (!out || index >= XUSER_MAX_COUNT)
         return ERROR_BAD_ARGUMENTS;
@@ -367,10 +381,27 @@ DWORD WINAPI ReadPad(DWORD index, XINPUT_STATE *out)
         return result;
     }
     ReleaseSRWLockExclusive(&lock);
+    if (sdl_only)
+        return ERROR_DEVICE_NOT_CONNECTED;
     return native_state ? native_state(index, out) : ERROR_DEVICE_NOT_CONNECTED;
 }
 
-DWORD WINAPI VibratePad(DWORD index, XINPUT_VIBRATION *vibration)
+DWORD WINAPI ReadPad(DWORD index, XINPUT_STATE *out)
+{
+#ifdef XINPUT_BRIDGE_TEAM_SONIC_RACING
+    TsrProviderEntry(State);
+#endif
+    return ReadSdlOrNativeState(index, out, false);
+}
+
+#ifdef XINPUT_BRIDGE_TEAM_SONIC_RACING
+DWORD SdlSlotState(DWORD index, XINPUT_STATE *out)
+{
+    return ReadSdlOrNativeState(index, out, true);
+}
+#endif
+
+static DWORD ReadSdlOrNativeRumble(DWORD index, XINPUT_VIBRATION *vibration, bool sdl_only)
 {
     if (!vibration || index >= XUSER_MAX_COUNT)
         return ERROR_BAD_ARGUMENTS;
@@ -388,10 +419,27 @@ DWORD WINAPI VibratePad(DWORD index, XINPUT_VIBRATION *vibration)
         return result;
     }
     ReleaseSRWLockExclusive(&lock);
+    if (sdl_only)
+        return ERROR_DEVICE_NOT_CONNECTED;
     return native_rumble ? native_rumble(index, vibration) : ERROR_DEVICE_NOT_CONNECTED;
 }
 
-DWORD WINAPI ReadCapabilities(DWORD index, DWORD flags, XINPUT_CAPABILITIES *out)
+DWORD WINAPI VibratePad(DWORD index, XINPUT_VIBRATION *vibration)
+{
+#ifdef XINPUT_BRIDGE_TEAM_SONIC_RACING
+    TsrProviderEntry(Rumble);
+#endif
+    return ReadSdlOrNativeRumble(index, vibration, false);
+}
+
+#ifdef XINPUT_BRIDGE_TEAM_SONIC_RACING
+DWORD SdlSlotRumble(DWORD index, XINPUT_VIBRATION *vibration)
+{
+    return ReadSdlOrNativeRumble(index, vibration, true);
+}
+#endif
+
+static DWORD ReadSdlOrNativeCaps(DWORD index, DWORD flags, XINPUT_CAPABILITIES *out, bool sdl_only)
 {
     if (!out || index >= XUSER_MAX_COUNT || (flags & ~XINPUT_FLAG_GAMEPAD))
         return ERROR_BAD_ARGUMENTS;
@@ -430,8 +478,25 @@ DWORD WINAPI ReadCapabilities(DWORD index, DWORD flags, XINPUT_CAPABILITIES *out
         return result;
     }
     ReleaseSRWLockExclusive(&lock);
+    if (sdl_only)
+        return ERROR_DEVICE_NOT_CONNECTED;
     return native_caps ? native_caps(index, flags, out) : ERROR_DEVICE_NOT_CONNECTED;
 }
+
+DWORD WINAPI ReadCapabilities(DWORD index, DWORD flags, XINPUT_CAPABILITIES *out)
+{
+#ifdef XINPUT_BRIDGE_TEAM_SONIC_RACING
+    TsrProviderEntry(Caps);
+#endif
+    return ReadSdlOrNativeCaps(index, flags, out, false);
+}
+
+#ifdef XINPUT_BRIDGE_TEAM_SONIC_RACING
+DWORD SdlSlotCaps(DWORD index, DWORD flags, XINPUT_CAPABILITIES *out)
+{
+    return ReadSdlOrNativeCaps(index, flags, out, true);
+}
+#endif
 
 void WINAPI EnablePads(BOOL enable)
 {

@@ -26,6 +26,7 @@ vibration, and fixed lighting defaults are documented in the
 | Resident Evil 0 (Steam) | 1.3 | x86 | standard | Yes | Player-one RGB follows the active character's health and poison status on build 17178773. Requires SDL RGB support, including compatible DualShock 4 and DualSense connections. |
 | Sonic & All-Stars Racing Transformed | 1.3 | x86 | ordinal-only | Yes | Routes supported Sony and Nintendo controllers through the XInput bridge. |
 | Sonic & SEGA All-Stars Racing (2010) | 1.3 | x86 | standard | Beta (separate) | The public build includes base controller support and per-player RGB presets. Contextual haptics remain in a separate beta. |
+| Team Sonic Racing (Steam) | 1.3 | x64 | standard | Beta (source) | SDL slot recovery for input and vibration, with an optional selective DirectInput companion. [Features and setup](profiles/team-sonic-racing.md). |
 | Sonic the Hedgehog 4 Episode I | 1.3 | x86 | standard | Yes | Controller input and family detection for the modified launcher. [Launcher API](launcher-api.md). |
 | Sonic the Hedgehog 4 Episode II | 1.3 | x86 | standard | Yes | Controller input and family detection for the modified launcher. [Launcher API](launcher-api.md). |
 

@@ -2,6 +2,9 @@
 #include <windows.h>
 #include <wchar.h>
 #include "game_profiles.h"
+#ifdef XINPUT_BRIDGE_TEAM_SONIC_RACING
+#include "team_sonic_racing/route.h"
+#endif
 #ifdef XINPUT_BRIDGE_ONIMUSHA_WARLORDS
 #include "onimusha_warlords/onimusha_feedback.h"
 #endif
@@ -22,13 +25,19 @@
 #include "persona5_royal/persona5_autofind.h"
 #endif
 
-#ifdef XINPUT_BRIDGE_TRANSFORMED
+#if defined(XINPUT_BRIDGE_TRANSFORMED) || defined(XINPUT_BRIDGE_TEAM_SONIC_RACING)
 BOOL WINAPI DllMain(HINSTANCE module, DWORD reason, LPVOID reserved)
 {
     (void)module;
     (void)reserved;
-    if (reason == DLL_PROCESS_ATTACH)
+    if (reason == DLL_PROCESS_ATTACH) {
+#ifdef XINPUT_BRIDGE_TRANSFORMED
         AttachTransformedProfile();
+#endif
+#ifdef XINPUT_BRIDGE_TEAM_SONIC_RACING
+        AttachTeamSonicXInput();
+#endif
+    }
     return TRUE;
 }
 #endif

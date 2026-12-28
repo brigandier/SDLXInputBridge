@@ -19,7 +19,7 @@ set(XINPUT_BRIDGE_PROFILE "" CACHE STRING "Profile build shortcut (auto selects 
 set(XINPUT_BRIDGE_PERSONA5_AUTOFIND "AUTO" CACHE STRING "Persona Auto Find (AUTO enables it when Persona is included)")
 set(MINHOOK_SOURCE_DIR "" CACHE PATH "Local MinHook 1.3.4 source tree for optional game profiles")
 set(XINPUT_BRIDGE_VERSION "" CACHE STRING "XInput DLL version (empty defaults to 1.3 or the profile shortcut's version)")
-set(XINPUT_BRIDGE_PRODUCT_VERSION "1.0.2" CACHE STRING "Bridge product version (MAJOR.MINOR.PATCH with optional -beta suffix)")
+set(XINPUT_BRIDGE_PRODUCT_VERSION "1.0.3-beta.1" CACHE STRING "Bridge product version (MAJOR.MINOR.PATCH with optional -beta suffix)")
 set(SDL_SOURCE_DIR "" CACHE PATH "Local SDL 3.4.16 source tree for an offline build")
 
 
@@ -237,6 +237,19 @@ endif()
 if(XINPUT_BRIDGE_TRANSFORMED)
     list(APPEND bridge_core_sources src/profiles/transformed/transformed_input.c)
     list(APPEND bridge_core_definitions XINPUT_BRIDGE_TRANSFORMED)
+endif()
+if("team-sonic-racing" IN_LIST compatible_profiles)
+    list(APPEND bridge_core_sources src/profiles/team_sonic_racing/route.c)
+    list(APPEND bridge_core_definitions XINPUT_BRIDGE_TEAM_SONIC_RACING)
+    option(XINPUT_BRIDGE_TSR_DINPUT "Build the optional Team Sonic Racing DirectInput filter" OFF)
+    if(XINPUT_BRIDGE_TSR_DINPUT)
+        add_library(tsr_dinput8 SHARED
+            src/profiles/team_sonic_racing/directinput.cpp
+            src/profiles/team_sonic_racing/dinput8.def)
+        target_compile_features(tsr_dinput8 PRIVATE cxx_std_17)
+        target_link_libraries(tsr_dinput8 PRIVATE dxguid ole32)
+        set_target_properties(tsr_dinput8 PROPERTIES PREFIX "" OUTPUT_NAME dinput8)
+    endif()
 endif()
 if("onimusha-warlords" IN_LIST compatible_profiles)
     list(APPEND bridge_core_sources src/profiles/onimusha_warlords/onimusha_feedback.c)

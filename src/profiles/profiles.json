@@ -9,6 +9,11 @@
     "xinput": "1.3",
     "executable": "Sonic.exe"
   },
+  "team-sonic-racing": {
+    "architecture": "x64",
+    "xinput": "1.3",
+    "executable": "GameApp_PcDx11_x64Final.exe"
+  },
   "transformed": {
     "architecture": "x86",
     "xinput": "1.3",

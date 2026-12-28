@@ -130,3 +130,14 @@ Os controles um e dois usam cores RGB fixas: ciano (`#00CCEE`) e laranja
 mantêm as cores e os indicadores normais de jogador do respectivo controle.
 O preset exige suporte RGB informado pelo SDL e não lê o estado do personagem.
 As opções `Player1LED` a `Player4LED`, incluindo `off`, têm prioridade.
+
+## Padrões do Team Sonic Racing
+
+Controles com RGB usam azul `#369CEF`, verde `#66C440`, amarelo `#F4C430` e
+vermelho `#E64545` nos slots um a quatro. Os indicadores de jogador do DualSense
+continuam separados. Uma cor explícita ou `off` no INI tem prioridade.
+
+O perfil beta usa 125% de rumble para a família PS5 quando não há percentual no
+INI. Todo `RumblePercent` explícito global, por família, modelo ou jogador
+prevalece, inclusive 100%. O exemplo padrão com `RumblePercent=100` global
+conserva esse valor. Para selecionar 125, use um ajuste explícito mais específico.

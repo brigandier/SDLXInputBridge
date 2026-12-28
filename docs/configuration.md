@@ -127,3 +127,15 @@ orange (`#FFB252`). This also applies to Episode Metal. Slots three and four
 retain their controller's normal player colors and indicators. The preset
 requires RGB support reported by SDL and does not read character state.
 Fixed/off `Player1LED` through `Player4LED` settings override it.
+
+## Team Sonic Racing defaults
+
+RGB-capable controllers use blue `#369CEF`, green `#66C440`, yellow `#F4C430`
+and red `#E64545` in player slots one through four. DualSense player indicators
+remain separate. An explicit INI LED value or `off` takes priority.
+
+The beta Team Sonic Racing profile defaults PS5-family rumble to 125% when no
+INI percentage is supplied. An explicit global, family, model or player
+`RumblePercent` overrides it, including 100%. For example, the standard INI's
+global `RumblePercent=100` keeps that value. Select 125 explicitly in a more
+specific section if desired.

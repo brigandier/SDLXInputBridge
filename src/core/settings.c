@@ -5,6 +5,9 @@
 #include <wchar.h>
 #include <Xinput.h>
 #include "settings.h"
+#ifdef XINPUT_BRIDGE_TEAM_SONIC_RACING
+#include "profiles/team_sonic_racing/rumble_defaults.h"
+#endif
 #include "controller_led.h"
 
 #define LED_AUTOMATIC UINT32_MAX
@@ -291,7 +294,11 @@ void SetDefaultBridgePlayerLed(SDL_Gamepad *pad, unsigned int index, bool defaul
 
 bool LoadBridgePlayerSettings(SDL_Gamepad *pad, unsigned int index)
 {
-    players[index] = (struct PlayerSettings){LED_AUTOMATIC, 100};
+    unsigned int initial = 100;
+#ifdef XINPUT_BRIDGE_TEAM_SONIC_RACING
+    initial = TsrRumbleDefault(pad);
+#endif
+    players[index] = (struct PlayerSettings){LED_AUTOMATIC, initial};
     const struct ControllerSections sections = GetControllerSections(pad, false);
     for (unsigned int i = 0; i < sections.count; ++i)
         ReadPlayerSection(sections.names[i], index);
