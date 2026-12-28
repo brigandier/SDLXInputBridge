@@ -12,7 +12,10 @@ require separate validation.
 The profile preserves a working upstream XInput provider. When that provider
 reports a disconnected slot without entering the bridge, it can recover the
 matching SDL slot for input, capabilities and vibration. The game's separately
-resolved XInput 9.1.0 vibration function uses the same recovery path.
+resolved XInput 9.1.0 vibration function uses the same recovery path. When
+input has confirmed a direct SDL owner, vibration stays with that slot even
+if the native provider reports another controller at the same index. A stop
+request follows the same owner; a disconnected owner receives no output.
 
 ## DirectInput selection
 
@@ -51,5 +54,7 @@ Family, model and player precedence remains as described in the
 force measurement.
 
 The standard build uses the shared SDL rumble path. RGB defaults are listed in
-the INI guide. Experimental haptic and trigger integrations have their own build
-requirements and status.
+the INI guide. For experimental motor-to-haptic conversion, build with
+`-DXINPUT_BRIDGE_HAPTICS=ON` and set `HapticFeedback=on` in
+`[team-sonic-racing]`. See the [haptic guide](controller-haptics.md).
+Contextual adaptive-trigger events require a separate supported profile.

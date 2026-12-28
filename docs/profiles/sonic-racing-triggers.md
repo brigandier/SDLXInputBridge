@@ -1,8 +1,10 @@
 # Sonic racing trigger feedback (development)
 
-This branch develops shared trigger feedback for Sonic & SEGA All-Stars Racing
-(2010) and Sonic & All-Stars Racing Transformed. It is not part of the released
-bridge and does not yet enable automatic trigger feedback in either game.
+These shared components support experimental Sonic racing trigger integrations.
+They are available in development source. The public 1.0.2 binaries predate them.
+The [All-Stars 2010 beta profile](sonic-all-stars-racing.md) connects qualified
+game state and event cues. Transformed contextual trigger activation remains
+under investigation.
 
 ## Controller behavior
 
@@ -26,16 +28,14 @@ No audio, graphics or translation behavior is added.
 
 ## Activation requirements
 
-Automatic output remains unconnected until both a guarded game-state provider
-and an independent feedback lifecycle are validated. Unknown state, menus,
-loading, pause, results, loss of focus and disconnected players must release
-the effects. A polling-only callback is insufficient: DualSense effects can
-persist if the game stops polling input. A serialized bounded update loop,
-orderly shutdown and failed-release handling are integration requirements.
+Automatic trigger output requires a guarded game-state provider and an
+independent feedback lifecycle. Unknown state, menus, loading, pause, results,
+loss of focus and disconnected players release the effects. The All-Stars 2010
+source profile supplies its timer and game-state checks; broader gameplay
+coverage remains beta.
 
-Transformed has candidate per-racer and timer fields under investigation;
-they are not a supported offset contract. The 2010 game also requires a
-verified provider. Neither title is marked gameplay-complete on this branch.
+Transformed has candidate per-racer and timer fields under investigation.
+Its contextual trigger activation requires a validated provider.
 
 ## Build and configuration
 
@@ -45,8 +45,8 @@ The option defaults to OFF. Do not treat compiling it as activating a profile.
 
 The candidate settings reader accepts `TriggerFeedback=auto|on|off`,
 `LeftTriggerPercent` and `RightTriggerPercent` in the existing general/family/
-model and profile/family/model precedence order. These keys do not yet alter
-the installed bridge's behavior. `on` must never bypass qualified game context.
+model and profile/family/model precedence order. A context-enabled profile is
+required to apply them. `on` still requires qualified game context.
 Experimental intensity is limited to 0–25%; zero mutes that logical trigger.
 Numeric defaults are test candidates, not a physical force or comfort guarantee.
 

@@ -22,6 +22,8 @@ static int dualsense_boost = -1;
 static wchar_t settings_path[1024];
 static const wchar_t *profile_section;
 
+static bool haptic_feedback;
+static unsigned int haptic_low_percent = 100;
 static bool screenshot_enabled = true;
 static bool steam_overlay_enabled = true;
 static wchar_t screenshot_directory[1024];
@@ -124,6 +126,19 @@ static bool ParseSwitch(const wchar_t *value, bool fallback)
 static void ReadSettingsSection(const wchar_t *path, const wchar_t *section)
 {
     wchar_t value[32];
+    if (ReadValue(path, section, L"HapticFeedback", value, ARRAYSIZE(value))) {
+        if (lstrcmpW(value, L"1") == 0)
+            haptic_feedback = true;
+        else if (lstrcmpW(value, L"0") == 0)
+            haptic_feedback = false;
+        else
+            haptic_feedback = ParseSwitch(value, haptic_feedback);
+    }
+    if (ReadValue(path, section, L"HapticLowPercent", value, ARRAYSIZE(value))) {
+        const unsigned int percent = ParsePercent(value, haptic_low_percent);
+        if (percent <= 120)
+            haptic_low_percent = percent;
+    }
     if (ReadValue(path, section, L"Screenshot", value, ARRAYSIZE(value)))
         screenshot_enabled = ParseSwitch(value, screenshot_enabled);
     if (ReadValue(path, section, L"SteamOverlay", value, ARRAYSIZE(value)))
@@ -210,6 +225,11 @@ static void ReadButtonSection(const wchar_t *section, struct BridgeBindings *bin
         else if (lstrcmpiW(value, L"righttrigger") == 0)
             bindings->triggers[i] = SDL_GAMEPAD_AXIS_RIGHT_TRIGGER;
     }
+}
+
+const wchar_t *BridgeSettingsPath(void)
+{
+    return settings_path;
 }
 
 void LoadBridgeSettings(void)
@@ -335,4 +355,14 @@ bool BridgeSteamOverlayEnabled(void)
 const wchar_t *BridgeScreenshotDirectory(void)
 {
     return screenshot_directory;
+}
+
+bool BridgeHapticFeedbackEnabled(void)
+{
+    return haptic_feedback;
+}
+
+unsigned int BridgeHapticLowPercent(void)
+{
+    return haptic_low_percent;
 }

@@ -20,8 +20,13 @@ void TsrProviderEntry(unsigned op)
 }
 
 static PVOID volatile legacy_provider;
+static volatile LONG sdl_input_ids[XUSER_MAX_COUNT];
 static DWORD WINAPI LegacyRumble(DWORD slot, XINPUT_VIBRATION *motors)
 {
+    const DWORD id = slot < XUSER_MAX_COUNT ?
+        (DWORD)InterlockedCompareExchange(&sdl_input_ids[slot], 0, 0) : 0;
+    if (motors && id)
+        return SdlDirectSlotRumble(slot, id, motors);
     RumbleFn provider = (RumbleFn)InterlockedCompareExchangePointer(&legacy_provider,NULL,NULL);
     DWORD before = entries[Rumble];
     DWORD result = provider(slot,motors);
@@ -53,6 +58,11 @@ static DWORD WINAPI GameState(DWORD slot, XINPUT_STATE *state)
     DWORD result = first;
     if (!calls && first == ERROR_DEVICE_NOT_CONNECTED && state && slot < XUSER_MAX_COUNT)
         result = SdlSlotState(slot,state);
+    if (state && slot < XUSER_MAX_COUNT) {
+        const DWORD id = result == ERROR_SUCCESS && (calls || first == ERROR_DEVICE_NOT_CONNECTED) ?
+            BridgeReadControllerId(slot) : 0;
+        InterlockedExchange(&sdl_input_ids[slot], (LONG)id);
+    }
     return result;
 }
 

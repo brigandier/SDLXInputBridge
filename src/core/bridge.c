@@ -10,6 +10,9 @@
 #include "controller_led.h"
 #include "controller_slots.h"
 #include "rumble.h"
+#ifdef XINPUT_BRIDGE_PILOT_HAPTICS
+#include "feedback/pilot_haptics.h"
+#endif
 #include "settings.h"
 #ifdef XINPUT_BRIDGE_SONIC4_LAUNCHER
 #include "launcher_input.h"
@@ -22,6 +25,10 @@
 #include <SDL3/SDL.h>
 #define SDL_MAIN_HANDLED
 #include <SDL3/SDL_main.h>
+
+#ifdef XINPUT_BRIDGE_ALLSTARS2010
+#include "feedback/arcade_triggers.h"
+#endif
 
 enum { DISCOVERY_PERIOD_MS = 200 };
 
@@ -63,6 +70,12 @@ struct Slot {
     DWORD packet;
     XINPUT_GAMEPAD previous;
     struct RumbleState rumble;
+#ifdef XINPUT_BRIDGE_ALLSTARS2010
+    struct ArcadeTriggers stars_triggers;
+    struct ArcadeTriggerConfig stars_config;
+    ULONGLONG stars_last_poll;
+    bool stars_configured;
+#endif
     bool fixed_led;
 };
 static struct Slot slots[XUSER_MAX_COUNT];
@@ -85,6 +98,10 @@ static bool ConfigureSDL(void)
     if (!SDL_InitSubSystem(SDL_INIT_GAMEPAD))
         return false;
     LoadCommunityGamepadMappings();
+#ifdef XINPUT_BRIDGE_PILOT_HAPTICS
+    if (BridgeHapticFeedbackEnabled())
+        EnablePilotHaptics(BridgeHapticLowPercent());
+#endif
     SDL_SetGamepadEventsEnabled(false);
     return true;
 }
@@ -120,8 +137,16 @@ static void InitBackend(void)
         backend = SDL_INPUT;
 }
 
+#ifdef XINPUT_BRIDGE_ALLSTARS2010
+#include "profiles/allstars2010/output.inc"
+#endif
+
 static ULONGLONG RefreshSlots(void)
 {
+#ifdef XINPUT_BRIDGE_ALLSTARS2010
+    if (!stars_initialized)
+        InitializeStars();
+#endif
     SDL_UpdateGamepads();
     ULONGLONG now = GetTickCount64();
     bool vacant = false;
@@ -129,6 +154,17 @@ static ULONGLONG RefreshSlots(void)
         struct Slot *slot = &slots[i];
         if (slot->pad && !SDL_GamepadConnected(slot->pad)) {
             ForgetBridgeControllerLed(i);
+#ifdef XINPUT_BRIDGE_ALLSTARS2010
+            stars_turbo_slots[i] = (struct TurboTriggerSlot){0};
+            ForgetArcadeTriggers(&slot->stars_triggers);
+            if (stars_haptic_events) {
+                UpdateAllStarsHapticEvents(false, 0);
+                stars_haptic_sample = 0;
+            }
+#endif
+#ifdef XINPUT_BRIDGE_PILOT_HAPTICS
+            ReleasePilotHaptics(i);
+#endif
             SDL_CloseGamepad(slot->pad);
             // Clear the old ID and vibration. The next player must never
             // inherit the disconnected controller's haptic request.
@@ -138,7 +174,12 @@ static ULONGLONG RefreshSlots(void)
         vacant |= slot->pad == NULL;
         if (slot->pad)
             RefreshBridgeControllerLed(slot->pad);
-        if (slot->pad && slot->rumble.refresh_at && now >= slot->rumble.refresh_at)
+        bool refresh = slot->rumble.refresh_at && now >= slot->rumble.refresh_at;
+#ifdef XINPUT_BRIDGE_PILOT_HAPTICS
+        if (slot->pad && UpdatePilotHaptics(i, now))
+            refresh = true;
+#endif
+        if (slot->pad && refresh)
             ApplyGamepadRumble(slot->pad, i, &slot->rumble, enabled != FALSE, now);
     }
 
@@ -165,6 +206,9 @@ static ULONGLONG RefreshSlots(void)
                 RegisterBridgeControllerLed(slot->pad, free_slot);
                 InitControllerShortcuts(&slot->shortcuts, slot->pad);
                 slot->fixed_led = LoadBridgePlayerSettings(slot->pad, free_slot);
+#ifdef XINPUT_BRIDGE_PILOT_HAPTICS
+                PrimePilotHaptics(slot->pad, free_slot);
+#endif
                 SetDefaultBridgePlayerLed(slot->pad, free_slot, !slot->fixed_led);
                 GameProfileControllerConnected(slot->pad, free_slot, !slot->fixed_led);
                 if (slot->fixed_led)
@@ -209,6 +253,14 @@ DWORD BridgeControllerMask(uint16_t vendor, uint16_t product)
 {
     return ControllerSlotMask(vendor, product);
 }
+
+static __declspec(thread) SDL_JoystickID direct_read_ids[XUSER_MAX_COUNT];
+
+DWORD BridgeReadControllerId(DWORD index)
+{
+    return index < XUSER_MAX_COUNT ? direct_read_ids[index] : 0;
+}
+
 #endif
 #endif
 
@@ -337,12 +389,20 @@ static DWORD ReadSdlOrNativeState(DWORD index, XINPUT_STATE *out, bool sdl_only)
 {
     if (!out || index >= XUSER_MAX_COUNT)
         return ERROR_BAD_ARGUMENTS;
+#ifdef XINPUT_BRIDGE_TEAM_SONIC_RACING
+    direct_read_ids[index] = 0;
+#endif
     AcquireSRWLockExclusive(&lock);
     InitBackend();
     DWORD result = ERROR_DEVICE_NOT_CONNECTED;
     if (backend == SDL_INPUT) {
         const ULONGLONG now = RefreshSlots();
         struct Slot *slot = &slots[index];
+#ifdef XINPUT_BRIDGE_ALLSTARS2010
+        UpdateStarsHapticContext(now);
+        if (slot->pad)
+            UpdateStarsTriggerSlot(slot, now);
+#endif
         bool guide_pressed = false;
         bool xbox_guide = false;
         bool screenshot_pressed = false;
@@ -366,6 +426,10 @@ static DWORD ReadSdlOrNativeState(DWORD index, XINPUT_STATE *out, bool sdl_only)
             }
             out->dwPacketNumber = slot->packet;
             out->Gamepad = pad;
+#ifdef XINPUT_BRIDGE_TEAM_SONIC_RACING
+            if (SDL_GamepadConnected(slot->pad) && !SDL_GetGamepadSteamHandle(slot->pad))
+                direct_read_ids[index] = slot->id;
+#endif
             result = ERROR_SUCCESS;
             if (enabled && !slot->fixed_led)
                 GameProfileUpdateFeedback(slot->pad, index, now);
@@ -433,6 +497,25 @@ DWORD WINAPI VibratePad(DWORD index, XINPUT_VIBRATION *vibration)
 }
 
 #ifdef XINPUT_BRIDGE_TEAM_SONIC_RACING
+DWORD SdlDirectSlotRumble(DWORD index, DWORD expected_id, XINPUT_VIBRATION *vibration)
+{
+    if (!vibration || index >= XUSER_MAX_COUNT)
+        return ERROR_BAD_ARGUMENTS;
+    AcquireSRWLockExclusive(&lock);
+    struct Slot *slot = &slots[index];
+    DWORD result = ERROR_DEVICE_NOT_CONNECTED;
+    // Preserve the confirmed input owner without refreshing or redistributing
+    // slots between validation and output. Native XInput has its own numbering.
+    if (backend == SDL_INPUT && expected_id && slot->id == expected_id &&
+        slot->pad && SDL_GamepadConnected(slot->pad) &&
+        !SDL_GetGamepadSteamHandle(slot->pad)) {
+        SetGamepadRumble(slot->pad, index, &slot->rumble, vibration, enabled != FALSE);
+        result = ERROR_SUCCESS;
+    }
+    ReleaseSRWLockExclusive(&lock);
+    return result;
+}
+
 DWORD SdlSlotRumble(DWORD index, XINPUT_VIBRATION *vibration)
 {
     return ReadSdlOrNativeRumble(index, vibration, true);
@@ -505,6 +588,20 @@ void WINAPI EnablePads(BOOL enable)
     if (backend == SDL_INPUT) {
         if ((enabled != FALSE) != (enable != FALSE)) {
             enabled = enable;
+#ifdef XINPUT_BRIDGE_ALLSTARS2010
+            if (!enabled && stars_haptic_events) {
+                UpdateAllStarsHapticEvents(false, 0);
+                stars_haptic_sample = 0;
+                const ULONGLONG stop_at = GetTickCount64();
+                for (unsigned int i = 0; i < XUSER_MAX_COUNT; ++i) {
+                    struct Slot *slot = &slots[i];
+                    if (slot->pad && SDL_GamepadConnected(slot->pad) &&
+                        !UpdateTurboTriggerSlot(slot, stop_at, false, false) && slot->stars_triggers.owned)
+                        TickArcadeTriggers(&slot->stars_triggers, slot->stars_triggers.generation,
+                            &slot->stars_config, NULL, stop_at, SendMergedTriggerFrame, slot->pad);
+                }
+            }
+#endif
             RefreshSlots();
             ULONGLONG now = GetTickCount64();
             for (int i = 0; i < XUSER_MAX_COUNT; ++i)

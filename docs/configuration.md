@@ -139,3 +139,12 @@ INI percentage is supplied. An explicit global, family, model or player
 `RumblePercent` overrides it, including 100%. For example, the standard INI's
 global `RumblePercent=100` keeps that value. Select 125 explicitly in a more
 specific section if desired.
+
+## Experimental haptic output
+
+Source builds with `XINPUT_BRIDGE_HAPTICS=ON` support optional
+`HapticFeedback=on|off` (`1|0` also accepted) and `HapticLowPercent=0..120`
+in `[general]` and game profile sections. Defaults are off and 100.
+Profile values override general values. See the
+[haptic output guide](profiles/controller-haptics.md) and
+[All-Stars 2010 settings](profiles/sonic-all-stars-racing.md) for contextual cues.

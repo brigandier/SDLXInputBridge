@@ -12,6 +12,9 @@ O perfil preserva um provedor XInput funcional. Quando o provedor informa um slo
 desconectado sem entrar na ponte, recupera o slot SDL correspondente para entrada,
 capacidades e vibração. A função de vibração XInput 9.1.0 resolvida separadamente
 pelo jogo usa a mesma recuperação.
+Quando a entrada confirma um controle SDL direto, a saída 9.1.0 mantém esse
+jogador mesmo que o provedor nativo tenha outro controle no mesmo índice.
+O pedido de parada segue o mesmo dono; um controle desconectado não recebe saída.
 
 ## Seleção de DirectInput
 
@@ -48,4 +51,7 @@ A precedência de família, modelo e jogador segue o
 [guia do INI](../configuracao.md). O percentual ajusta o sinal de rumble.
 
 A compilação padrão usa a vibração SDL compartilhada. As cores fixas ficam no
-guia do INI. Háptica e gatilhos experimentais possuem requisitos e estado próprios.
+guia do INI. Para conversão háptica experimental, compile com
+`-DXINPUT_BRIDGE_HAPTICS=ON` e coloque `HapticFeedback=on` em
+`[team-sonic-racing]`. Veja o [guia de háptica](controller-haptics.pt-BR.md).
+Eventos contextuais de gatilhos exigem um perfil compatível próprio.

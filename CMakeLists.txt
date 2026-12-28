@@ -9,6 +9,8 @@ set(CMAKE_C_STANDARD 11)
 set(CMAKE_C_STANDARD_REQUIRED ON)
 set(CMAKE_MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<CONFIG:Debug>:Debug>")
 
+option(XINPUT_BRIDGE_HAPTICS "Compile experimental controller haptic transport" OFF)
+option(XINPUT_BRIDGE_ALLSTARS2010 "Build experimental All-Stars 2010 controller effects (requires INI opt-in)" OFF)
 option(XINPUT_BRIDGE_ARCADE_TRIGGERS "Compile experimental arcade trigger components (no automatic activation)" OFF)
 option(XINPUT_BRIDGE_ORDINAL_ONLY "Export XInput 1.3 or 1.4 by ordinal only" OFF)
 option(XINPUT_BRIDGE_DUALSENSE_RUMBLE "Boost weak impulses on DualSense gamepads" OFF)
@@ -77,6 +79,9 @@ if(NOT bridge_profile STREQUAL "generic")
     include(src/profiles/select_profiles.cmake)
     bridge_profiles_for_target("${profile_definitions}" "${build_arch}" "${XINPUT_BRIDGE_VERSION}" compatible_profiles)
 endif()
+if(NOT XINPUT_BRIDGE_ALLSTARS2010)
+    list(REMOVE_ITEM compatible_profiles "allstars2010")
+endif()
 set(XINPUT_BRIDGE_TRANSFORMED OFF)
 set(XINPUT_BRIDGE_PERSONA5_ROYAL OFF)
 if("transformed" IN_LIST compatible_profiles)
@@ -138,6 +143,16 @@ else()
 endif()
 
 include(src/core/sdl_hidapi_quit.cmake)
+if(XINPUT_BRIDGE_ALLSTARS2010)
+    if(NOT "allstars2010" IN_LIST compatible_profiles)
+        message(FATAL_ERROR "All-Stars 2010 requires Win32 XInput 1.3 with game profiles.")
+    endif()
+    set(XINPUT_BRIDGE_ARCADE_TRIGGERS ON)
+    set(XINPUT_BRIDGE_HAPTICS ON)
+endif()
+if(XINPUT_BRIDGE_HAPTICS)
+    include(src/core/feedback/sdl_ps5_merged.cmake)
+endif()
 
 if(XINPUT_BRIDGE_VERSION STREQUAL "1.4")
     set(sdl_xinput_source "${sdl_source_root}/src/core/windows/SDL_xinput.c")
@@ -191,7 +206,7 @@ foreach(component IN ITEMS bridge_version_major bridge_version_minor bridge_vers
 endforeach()
 
 set(license_directory "${CMAKE_CURRENT_SOURCE_DIR}/licenses")
-if(XINPUT_BRIDGE_PERSONA5_ROYAL OR XINPUT_BRIDGE_AWAY_OUT)
+if(XINPUT_BRIDGE_PERSONA5_ROYAL OR XINPUT_BRIDGE_AWAY_OUT OR XINPUT_BRIDGE_ALLSTARS2010)
     set(bridge_optional_license "105 RCDATA \"${license_directory}/MinHook.txt\"")
 endif()
 configure_file(src/resources/license.rc.in license.rc @ONLY)
@@ -282,6 +297,16 @@ add_library(${xinput_target} SHARED ${bridge_core_sources}
     src/core/shortcuts/screenshots.cpp
     src/core/shortcuts/steam_overlay.cpp
     "${production_definition}" "${CMAKE_CURRENT_BINARY_DIR}/license.rc")
+if(XINPUT_BRIDGE_ALLSTARS2010)
+    target_sources(${xinput_target} PRIVATE
+        src/profiles/allstars2010/events.cpp)
+    target_compile_definitions(${xinput_target} PRIVATE XINPUT_BRIDGE_ALLSTARS2010)
+endif()
+if(XINPUT_BRIDGE_HAPTICS)
+    target_sources(${xinput_target} PRIVATE src/core/feedback/pilot_haptics.c)
+    target_compile_definitions(${xinput_target} PRIVATE XINPUT_BRIDGE_PILOT_HAPTICS)
+    target_link_libraries(${xinput_target} PRIVATE setupapi hid uuid bcrypt)
+endif()
 if(XINPUT_BRIDGE_ARCADE_TRIGGERS)
     target_sources(${xinput_target} PRIVATE
         src/core/feedback/arcade_triggers.c
@@ -291,7 +316,7 @@ endif()
 
 target_include_directories(${xinput_target} PRIVATE src "${CMAKE_CURRENT_BINARY_DIR}")
 target_compile_definitions(${xinput_target} PRIVATE ${bridge_core_definitions})
-if(XINPUT_BRIDGE_PERSONA5_ROYAL OR XINPUT_BRIDGE_AWAY_OUT)
+if(XINPUT_BRIDGE_PERSONA5_ROYAL OR XINPUT_BRIDGE_AWAY_OUT OR XINPUT_BRIDGE_ALLSTARS2010)
     if(MINHOOK_SOURCE_DIR)
         get_filename_component(minhook_root "${MINHOOK_SOURCE_DIR}" ABSOLUTE)
     else()
@@ -307,9 +332,10 @@ if(XINPUT_BRIDGE_PERSONA5_ROYAL OR XINPUT_BRIDGE_AWAY_OUT)
         FetchContent_MakeAvailable(BridgeMinHook)
         set(minhook_root "${bridgeminhook_SOURCE_DIR}")
     endif()
+    math(EXPR minhook_bits "8 * ${CMAKE_SIZEOF_VOID_P}")
     add_library(bridge_minhook STATIC
         "${minhook_root}/src/buffer.c" "${minhook_root}/src/hook.c"
-        "${minhook_root}/src/trampoline.c" "${minhook_root}/src/hde/hde64.c"
+        "${minhook_root}/src/trampoline.c" "${minhook_root}/src/hde/hde${minhook_bits}.c"
     )
     target_include_directories(bridge_minhook PUBLIC "${minhook_root}/include")
     target_link_libraries(${xinput_target} PRIVATE bridge_minhook)

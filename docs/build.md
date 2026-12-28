@@ -138,3 +138,20 @@ same multiplier applies to both motors and tapers to the original value at
 full strength. This option can also be used with `-OrdinalOnly` and with
 profile builds. The stronger curve takes precedence over a profile's weaker
 gain when both are active.
+
+## Experimental controller feedback
+
+`XINPUT_BRIDGE_HAPTICS=ON` compiles the optional
+[motor-to-haptic transport](profiles/controller-haptics.md) on x86 or x64.
+It requires explicit INI activation. The default is OFF.
+
+`XINPUT_BRIDGE_ALLSTARS2010=ON` adds the
+[All-Stars 2010 contextual beta](profiles/sonic-all-stars-racing.md) on x86
+XInput 1.3, including the shared transport and trigger components.
+It requires compatible game profiles and MinHook. The default is OFF.
+
+`XINPUT_BRIDGE_TSR_DINPUT=ON` builds the separate selective DirectInput
+companion for [Team Sonic Racing](profiles/team-sonic-racing.md).
+The default is OFF.
+
+These development source options are newer than the public 1.0.2 archives.

@@ -141,3 +141,12 @@ O perfil beta usa 125% de rumble para a família PS5 quando não há percentual 
 INI. Todo `RumblePercent` explícito global, por família, modelo ou jogador
 prevalece, inclusive 100%. O exemplo padrão com `RumblePercent=100` global
 conserva esse valor. Para selecionar 125, use um ajuste explícito mais específico.
+
+## Saída háptica experimental
+
+Compilações com `XINPUT_BRIDGE_HAPTICS=ON` aceitam
+`HapticFeedback=on|off` (também `1|0`) e `HapticLowPercent=0..120` em
+`[general]` e na seção do perfil. Os padrões são off e 100.
+O perfil sobrescreve os valores gerais. Veja o
+[guia de háptica](profiles/controller-haptics.pt-BR.md) e as
+[opções do All-Stars 2010](profiles/sonic-all-stars-racing.pt-BR.md).

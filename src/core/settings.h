@@ -7,6 +7,9 @@ extern "C" {
 #endif
 
 void LoadBridgeSettings(void);
+bool BridgeHapticFeedbackEnabled(void);
+unsigned int BridgeHapticLowPercent(void);
+const wchar_t *BridgeSettingsPath(void);
 void SetDefaultBridgePlayerLed(SDL_Gamepad *pad, unsigned int index, bool default_rgb);
 bool LoadBridgePlayerSettings(SDL_Gamepad *pad, unsigned int index);
 void ApplyBridgePlayerLedOverride(SDL_Gamepad *pad, unsigned int index);

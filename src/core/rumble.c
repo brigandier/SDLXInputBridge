@@ -1,5 +1,8 @@
 #define WIN32_LEAN_AND_MEAN
 #include "rumble.h"
+#ifdef XINPUT_BRIDGE_PILOT_HAPTICS
+#include "feedback/pilot_haptics.h"
+#endif
 #include "settings.h"
 
 enum { RUMBLE_DURATION_MS = 3000, RUMBLE_REFRESH_MS = 2000 };
@@ -49,6 +52,10 @@ void ApplyGamepadRumble(SDL_Gamepad *pad, unsigned int index, struct RumbleState
     low = ScaleRumble(low, percent);
     high = ScaleRumble(high, percent);
     const bool playing = low || high;
+#ifdef XINPUT_BRIDGE_PILOT_HAPTICS
+    if (SendPilotHaptics(pad, index, low, high))
+        return;
+#endif
     if (SDL_RumbleGamepad(pad, low, high, playing ? RUMBLE_DURATION_MS : 0) && playing)
         state->refresh_at = now + RUMBLE_REFRESH_MS;
 }
