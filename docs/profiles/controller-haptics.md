@@ -4,10 +4,9 @@
 
 This source option converts XInput motor requests into procedural actuator
 signals on supported direct DualSense and Edge connections. Build with
-`-DXINPUT_BRIDGE_HAPTICS=ON`; the default is OFF. The public 1.0.2 binaries
-predate this option.
+`-DXINPUT_BRIDGE_HAPTICS=ON`; the default is OFF. Release 1.0.3 includes this option in both archives.
 
-After compiling, enable it explicitly in the optional INI:
+Enable it explicitly in the optional INI:
 
 ```ini
 [general]

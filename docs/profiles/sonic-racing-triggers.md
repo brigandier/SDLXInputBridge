@@ -1,7 +1,7 @@
 # Sonic racing trigger feedback (development)
 
 These shared components support experimental Sonic racing trigger integrations.
-They are available in development source. The public 1.0.2 binaries predate them.
+Release 1.0.3 includes these components in both x86 XInput 1.3 variants.
 The [All-Stars 2010 beta profile](sonic-all-stars-racing.md) connects qualified
 game state and event cues. Transformed contextual trigger activation remains
 under investigation.

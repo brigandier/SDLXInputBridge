@@ -4,15 +4,15 @@
 
 ## Status and build
 
-Beta source integration for the supported Windows x86 XInput 1.3 executable
+Beta integration for the supported Windows x86 XInput 1.3 executable
 `Sonic & SEGA All-Stars Racing.exe`. Executable layout, code signatures and
 the supported Metal Hangar R7 image fingerprint are checked before installing
 event observers. Other builds keep base controller support.
 
 `XINPUT_BRIDGE_ALLSTARS2010=ON` enables this beta at build time and includes
 the shared haptic and trigger components. It requires matching game profiles
-and MinHook 1.3.4. The option defaults to OFF. Use a separate development build;
-the public 1.0.2 archives contain base input, vibration and RGB presets.
+and MinHook 1.3.4. The option defaults to OFF. For ready-made DLLs,
+both x86 XInput 1.3 variants in 1.0.3 include this beta. Enable it in the INI.
 
 ```powershell
 cmake -S . -B build/allstars -G "Visual Studio 17 2022" -A Win32 -DXINPUT_BRIDGE_PROFILE=allstars2010 -DXINPUT_BRIDGE_ALLSTARS2010=ON

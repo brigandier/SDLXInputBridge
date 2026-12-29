@@ -30,7 +30,8 @@ A presença do módulo DirectInput carregado, sozinha, não identifica a rota do
 
 ## Compilação e uso
 
-O código da `main` contém essa integração beta. A release pública 1.0.2 é anterior.
+A versão 1.0.3 inclui a beta em XInput 1.3 x64 standard. O filtro opcional fica em
+`optional/team-sonic-racing/x64/`. Para compilar, use os comandos abaixo.
 
 ```powershell
 cmake -S . -B build/tsr -G "Visual Studio 17 2022" -A x64 -DXINPUT_BRIDGE_PROFILE=team-sonic-racing -DXINPUT_BRIDGE_TSR_DINPUT=ON

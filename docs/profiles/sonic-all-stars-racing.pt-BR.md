@@ -4,14 +4,14 @@
 
 ## Estado e compilação
 
-Integração beta de código-fonte para o executável Windows x86 XInput 1.3
+Integração beta para o executável Windows x86 XInput 1.3
 `Sonic & SEGA All-Stars Racing.exe` compatível. O perfil confere layout,
 assinaturas de código e a identidade da imagem Metal Hangar R7 reconhecida
 antes de instalar observadores de eventos. Outros builds conservam o suporte base.
 
 `XINPUT_BRIDGE_ALLSTARS2010=ON` compila a beta e inclui os componentes
 compartilhados de háptica e gatilhos. Exige perfis compatíveis e MinHook 1.3.4.
-O padrão é OFF. A release pública 1.0.2 contém entrada, vibração e cores por jogador.
+O padrão é OFF. A versão 1.0.3 inclui a beta nas duas variantes x86 XInput 1.3. Ative pelo INI.
 
 ```powershell
 cmake -S . -B build/allstars -G "Visual Studio 17 2022" -A Win32 -DXINPUT_BRIDGE_PROFILE=allstars2010 -DXINPUT_BRIDGE_ALLSTARS2010=ON

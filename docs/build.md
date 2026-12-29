@@ -62,9 +62,9 @@ process owns its controller handles, independently of the game process.
 
 GitHub Releases has one release per bridge version, with two ZIP archives.
 
-- `SDLXInputBridge-1.0.2-standard.zip` includes XInput 1.3, 1.4, and 9.1.0
+- `SDLXInputBridge-1.0.3-standard.zip` includes XInput 1.3, 1.4, and 9.1.0
   for both x86 and x64. It exports functions by name and ordinal.
-- `SDLXInputBridge-1.0.2-ordinal-only.zip` includes XInput 1.3 for x86 and
+- `SDLXInputBridge-1.0.3-ordinal-only.zip` includes XInput 1.3 for x86 and
   x64 and XInput 1.4 for x64. It exports XInput functions by ordinal.
 
 Inside each ZIP, the folders identify the XInput DLL and architecture. For
@@ -76,11 +76,11 @@ optional INI example, the MIT license, and the third-party notices.
 ## DLL version information
 
 Windows file properties show SDL XInput Bridge as the product, MANAWALUA (MWL)
-as the company, and Brigandier in the credits. The development product version is
-`1.0.3-beta.1`. Use `-ProductVersion` to stamp another version.
+as the company, and Brigandier in the credits. The default product version is
+`1.0.3`. Use `-ProductVersion` to stamp another version.
 
 ```powershell
-.\Build.ps1 -ProductVersion 1.0.2
+.\Build.ps1 -ProductVersion 1.0.3
 ```
 
 `-XInputVersion` selects the Windows API and the DLL filename.
@@ -154,4 +154,7 @@ It requires compatible game profiles and MinHook. The default is OFF.
 companion for [Team Sonic Racing](profiles/team-sonic-racing.md).
 The default is OFF.
 
-These development source options are newer than the public 1.0.2 archives.
+Release 1.0.3 includes the haptic transport in both archives and the All-Stars
+beta in both x86 XInput 1.3 variants. Both require INI activation. The standard
+archive includes the optional Team Sonic Racing filter under
+`optional/team-sonic-racing/x64/`.

@@ -31,8 +31,8 @@ A loaded DirectInput module alone does not identify the route used by a player.
 
 ## Build and setup
 
-The source in `main` contains this beta integration. The public 1.0.2 release
-predates it.
+Release 1.0.3 includes this beta in standard x64 XInput 1.3. The optional filter is in
+`optional/team-sonic-racing/x64/`. To build from source, use the following commands.
 
 ```powershell
 cmake -S . -B build/tsr -G "Visual Studio 17 2022" -A x64 -DXINPUT_BRIDGE_PROFILE=team-sonic-racing -DXINPUT_BRIDGE_TSR_DINPUT=ON

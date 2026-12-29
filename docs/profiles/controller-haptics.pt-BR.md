@@ -4,10 +4,9 @@
 
 Esta opção de código-fonte converte pedidos dos motores XInput em sinais
 procedurais para os atuadores do DualSense e Edge compatíveis. Compile com
-`-DXINPUT_BRIDGE_HAPTICS=ON`; o padrão é OFF. A release pública 1.0.2 é anterior
-a essa opção.
+`-DXINPUT_BRIDGE_HAPTICS=ON`; o padrão é OFF. A versão 1.0.3 inclui essa opção nos dois pacotes.
 
-Depois de compilar, habilite explicitamente no INI opcional:
+Habilite explicitamente no INI opcional:
 
 ```ini
 [general]

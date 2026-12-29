@@ -25,14 +25,14 @@ vibration, and fixed lighting defaults are documented in the
 | Persona 5 Royal (Steam) | 1.4 | x64 | standard | Beta | Controller-family Auto Find and dynamic RGB for battle and exploration. [Features and setup](profiles/persona-5-royal.md). |
 | Resident Evil 0 (Steam) | 1.3 | x86 | standard | Yes | Player-one RGB follows the active character's health and poison status on build 17178773. Requires SDL RGB support, including compatible DualShock 4 and DualSense connections. |
 | Sonic & All-Stars Racing Transformed | 1.3 | x86 | ordinal-only | Yes | Routes supported Sony and Nintendo controllers through the XInput bridge. |
-| Sonic & SEGA All-Stars Racing (2010) | 1.3 | x86 | standard | Beta (source) | Contextual haptics and trigger cues are opt-in source beta features. [Features and setup](profiles/sonic-all-stars-racing.md). |
-| Team Sonic Racing (Steam) | 1.3 | x64 | standard | Beta (source) | SDL slot recovery for input and vibration, with an optional selective DirectInput companion. [Features and setup](profiles/team-sonic-racing.md). |
+| Sonic & SEGA All-Stars Racing (2010) | 1.3 | x86 | standard | Beta | Contextual haptics and trigger cues are opt-in beta features. [Features and setup](profiles/sonic-all-stars-racing.md). |
+| Team Sonic Racing (Steam) | 1.3 | x64 | standard | Beta | SDL slot recovery for input and vibration, with an optional selective DirectInput companion. [Features and setup](profiles/team-sonic-racing.md). |
 | Sonic the Hedgehog 4 Episode I | 1.3 | x86 | standard | Yes | Controller input and family detection for the modified launcher. [Launcher API](launcher-api.md). |
 | Sonic the Hedgehog 4 Episode II | 1.3 | x86 | standard | Yes | Controller input and family detection for the modified launcher. [Launcher API](launcher-api.md). |
 
 ## Release availability
 
-The public release is **1.0.2**. Its x86 XInput 1.3 DLLs include the Sonic 4
+The public release is **1.0.3**. Its x86 XInput 1.3 DLLs include the Sonic 4
 modified-launcher readers. Follow the package's integration instructions when a
 translation or launcher package pins a specific DLL.
 
