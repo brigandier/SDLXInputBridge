@@ -1,6 +1,7 @@
 #define WIN32_LEAN_AND_MEAN
 #include <windows.h>
 #include <intrin.h>
+#include <stddef.h>
 #include <string.h>
 #include <wchar.h>
 #include "transformed_input.h"
@@ -62,27 +63,50 @@ static wchar_t *__cdecl ClassifyGameController(const wchar_t *device_id, const w
     return BridgeHasController(vendor, product) ? vendor_field : NULL;
 }
 
+// Each import RVA is independent of the descriptor directory. Fail closed
+// on truncated records and inaccessible pages of the loaded image.
+static bool ReadImageField(const BYTE *image, DWORD rva, void *data, size_t bytes)
+{
+    SIZE_T copied = 0;
+    return rva && rva < TRANSFORMED_IMAGE_SIZE && bytes <= TRANSFORMED_IMAGE_SIZE - rva &&
+        ReadProcessMemory(GetCurrentProcess(), image + rva, data, bytes, &copied) && copied == bytes;
+}
+
 static IMAGE_THUNK_DATA32 *FindSearchImport(const BYTE *image, const IMAGE_NT_HEADERS32 *nt)
 {
+    if (nt->OptionalHeader.NumberOfRvaAndSizes <= IMAGE_DIRECTORY_ENTRY_IMPORT ||
+        nt->FileHeader.SizeOfOptionalHeader < offsetof(IMAGE_OPTIONAL_HEADER32, DataDirectory) +
+            (IMAGE_DIRECTORY_ENTRY_IMPORT + 1) * sizeof(IMAGE_DATA_DIRECTORY))
+        return NULL;
     const IMAGE_DATA_DIRECTORY imports = nt->OptionalHeader.DataDirectory[IMAGE_DIRECTORY_ENTRY_IMPORT];
     if (!imports.VirtualAddress || imports.VirtualAddress >= TRANSFORMED_IMAGE_SIZE ||
         imports.Size > TRANSFORMED_IMAGE_SIZE - imports.VirtualAddress)
         return NULL;
 
-    const IMAGE_IMPORT_DESCRIPTOR *desc = (const IMAGE_IMPORT_DESCRIPTOR *)(image + imports.VirtualAddress);
-    for (DWORD i = 0; i < imports.Size / sizeof(*desc) && desc[i].Name; ++i) {
-        if (lstrcmpiA((const char *)(image + desc[i].Name), "MSVCR100.dll") ||
-            !desc[i].OriginalFirstThunk || !desc[i].FirstThunk)
+    for (DWORD i = 0; i < imports.Size / sizeof(IMAGE_IMPORT_DESCRIPTOR); ++i) {
+        IMAGE_IMPORT_DESCRIPTOR desc;
+        if (!ReadImageField(image, imports.VirtualAddress + i * sizeof(desc), &desc, sizeof(desc)) || !desc.Name)
+            break;
+        char library[sizeof("MSVCR100.dll")];
+        if (!ReadImageField(image, desc.Name, library, sizeof(library)) ||
+            _strnicmp(library, "MSVCR100.dll", sizeof(library)) ||
+            !desc.OriginalFirstThunk || !desc.FirstThunk || desc.FirstThunk % sizeof(DWORD))
             continue;
 
-        const IMAGE_THUNK_DATA32 *name = (const IMAGE_THUNK_DATA32 *)(image + desc[i].OriginalFirstThunk);
-        IMAGE_THUNK_DATA32 *target = (IMAGE_THUNK_DATA32 *)(image + desc[i].FirstThunk);
-        for (; name->u1.AddressOfData; ++name, ++target) {
-            if (IMAGE_SNAP_BY_ORDINAL32(name->u1.Ordinal))
-                continue;
-            const IMAGE_IMPORT_BY_NAME *symbol = (const IMAGE_IMPORT_BY_NAME *)(image + name->u1.AddressOfData);
-            if (lstrcmpA((const char *)symbol->Name, "wcsstr") == 0)
-                return target;
+        DWORD name = desc.OriginalFirstThunk;
+        DWORD target = desc.FirstThunk;
+        while (target <= TRANSFORMED_IMAGE_SIZE - sizeof(IMAGE_THUNK_DATA32)) {
+            IMAGE_THUNK_DATA32 entry;
+            if (!ReadImageField(image, name, &entry, sizeof(entry)) || !entry.u1.AddressOfData)
+                break;
+            if (!IMAGE_SNAP_BY_ORDINAL32(entry.u1.Ordinal)) {
+                BYTE symbol[offsetof(IMAGE_IMPORT_BY_NAME, Name) + sizeof("wcsstr")];
+                if (ReadImageField(image, entry.u1.AddressOfData, symbol, sizeof(symbol)) &&
+                    !memcmp(symbol + offsetof(IMAGE_IMPORT_BY_NAME, Name), "wcsstr", sizeof("wcsstr")))
+                    return (IMAGE_THUNK_DATA32 *)(image + target);
+            }
+            name += sizeof(entry);
+            target += sizeof(entry);
         }
     }
     return NULL;

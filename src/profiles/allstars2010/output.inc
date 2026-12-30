@@ -15,6 +15,7 @@ static bool stars_haptic_events;
 static bool stars_turbo_triggers;
 static bool stars_continuous_triggers;
 static ULONGLONG stars_haptic_sample;
+static bool stars_was_racing;
 static struct TurboTriggerSlot {
     SDL_JoystickID id;
     enum ArcadeTriggerDevice device;
@@ -87,7 +88,10 @@ static void CALLBACK StarsWatchdog(PTP_CALLBACK_INSTANCE instance, void *context
     const ULONGLONG now = GetTickCount64();
     const bool focused = StarsGameFocused();
     const bool racing = StarsRaceActive(now, focused && enabled);
-    if (stars_haptic_sample && (!focused || !enabled || now > stars_haptic_sample + 100)) {
+    // The watchdog can observe a pause before the next XInput poll.
+    // Clear race cues once, without suppressing subsequent menu navigation.
+    if (stars_haptic_sample && (!focused || !enabled || now > stars_haptic_sample + 100 ||
+        (stars_was_racing && !racing))) {
         UpdateAllStarsHapticEvents(false, 0);
         stars_haptic_sample = 0;
     }
@@ -180,6 +184,7 @@ static void UpdateStarsHapticContext(ULONGLONG now)
         if (enabled && focused && slots[i].pad && SDL_GamepadConnected(slots[i].pad))
             pads |= 1u << i;
     }
+    stars_was_racing = racing;
     UpdateAllStarsHapticEvents(racing, pads);
 }
 

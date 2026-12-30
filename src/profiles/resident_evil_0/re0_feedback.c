@@ -23,7 +23,7 @@ enum {
     RE0_LAYOUT_RETRY_MS = 1000
 };
 
-enum HealthLight { NO_PLAYER, HEALTHY, HURT, INJURED, CRITICAL, POISONED };
+enum HealthLight { NO_PLAYER_UNSET = -1, NO_PLAYER, HEALTHY, HURT, INJURED, CRITICAL, POISONED };
 
 static const Uint8 light_colors[][3] = {
     [NO_PLAYER] = {0, 0, 64},
@@ -121,7 +121,8 @@ void ConnectResidentEvil0Feedback(SDL_Gamepad *pad, unsigned int index)
         return;
     controller_supports_led = GamepadHasRgbLed(pad);
     next_sample = 0;
-    last_light = NO_PLAYER;
+    // The first sample, including a menu without a player, has not been sent yet.
+    last_light = NO_PLAYER_UNSET;
 }
 
 void UpdateResidentEvil0Feedback(SDL_Gamepad *pad, unsigned int index, Uint64 now)

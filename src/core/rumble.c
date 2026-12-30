@@ -5,7 +5,7 @@
 #endif
 #include "settings.h"
 
-enum { RUMBLE_DURATION_MS = 3000, RUMBLE_REFRESH_MS = 2000 };
+enum { RUMBLE_DURATION_MS = 3000, RUMBLE_REFRESH_MS = 2000, RUMBLE_RETRY_MS = 100, RUMBLE_RETRIES = 3 };
 
 bool CanRumbleGamepad(SDL_Gamepad *pad)
 {
@@ -56,8 +56,15 @@ void ApplyGamepadRumble(SDL_Gamepad *pad, unsigned int index, struct RumbleState
     if (SendPilotHaptics(pad, index, low, high))
         return;
 #endif
-    if (SDL_RumbleGamepad(pad, low, high, playing ? RUMBLE_DURATION_MS : 0) && playing)
-        state->refresh_at = now + RUMBLE_REFRESH_MS;
+    if (SDL_RumbleGamepad(pad, low, high, playing ? RUMBLE_DURATION_MS : 0)) {
+        state->retries = 0;
+        if (playing)
+            state->refresh_at = now + RUMBLE_REFRESH_MS;
+    } else if (state->retries < RUMBLE_RETRIES) {
+        // A failed write (including stop) must not be cached as delivered.
+        ++state->retries;
+        state->refresh_at = now + RUMBLE_RETRY_MS;
+    }
 }
 
 void SetGamepadRumble(SDL_Gamepad *pad, unsigned int index, struct RumbleState *state,
@@ -66,6 +73,7 @@ void SetGamepadRumble(SDL_Gamepad *pad, unsigned int index, struct RumbleState *
     if (requested->wLeftMotorSpeed == state->requested.wLeftMotorSpeed &&
         requested->wRightMotorSpeed == state->requested.wRightMotorSpeed)
         return;
+    state->retries = 0;
     state->requested = *requested;
     if (active)
         ApplyGamepadRumble(pad, index, state, true, GetTickCount64());

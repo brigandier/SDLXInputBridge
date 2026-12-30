@@ -19,7 +19,7 @@ enum {
     LAYOUT_RETRY_MS = 1000
 };
 
-enum OnimushaLight { ONIMUSHA_NO_PLAYER, ONIMUSHA_HEALTHY, ONIMUSHA_HURT, ONIMUSHA_CRITICAL };
+enum OnimushaLight { ONIMUSHA_NO_PLAYER_UNSET = -1, ONIMUSHA_NO_PLAYER, ONIMUSHA_HEALTHY, ONIMUSHA_HURT, ONIMUSHA_CRITICAL };
 
 static enum OnimushaLight OnimushaHealthLight(int16_t maximum, int16_t current)
 {
@@ -103,7 +103,8 @@ void ConnectOnimushaFeedback(SDL_Gamepad *pad, unsigned int index, bool default_
         return;
     controller_supports_rgb = default_rgb && GamepadHasRgbLed(pad);
     next_sample = 0;
-    applied_light = ONIMUSHA_NO_PLAYER;
+    // The first sample, including a menu without a player, has not been sent yet.
+    applied_light = ONIMUSHA_NO_PLAYER_UNSET;
 }
 
 void UpdateOnimushaFeedback(SDL_Gamepad *pad, unsigned int index, Uint64 now)

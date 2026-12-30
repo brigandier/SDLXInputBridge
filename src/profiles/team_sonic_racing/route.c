@@ -35,6 +35,8 @@ static DWORD WINAPI LegacyRumble(DWORD slot, XINPUT_VIBRATION *motors)
         (DWORD)InterlockedCompareExchange(&sdl_input_ids[slot], 0, 0) : 0;
     if (motors && id)
         return SdlDirectSlotRumble(slot, id, motors);
+    if (motors && slot < XUSER_MAX_COUNT && TsrUsesDirectOrder())
+        return SdlSlotRumble(slot,motors);
     RumbleFn provider = (RumbleFn)InterlockedCompareExchangePointer(&legacy_provider,NULL,NULL);
     DWORD before = entries[Rumble];
     DWORD result = provider(slot,motors);
@@ -66,15 +68,9 @@ static DWORD WINAPI GameState(DWORD slot, XINPUT_STATE *state)
     DWORD result = first;
     bool via_sdl = false;
     if (!calls && state && slot < XUSER_MAX_COUNT) {
-        if (first == ERROR_DEVICE_NOT_CONNECTED) {
+        if (first == ERROR_DEVICE_NOT_CONNECTED || (first == ERROR_SUCCESS && TsrUsesDirectOrder())) {
             result = SdlSlotState(slot,state);
             via_sdl = result == ERROR_SUCCESS;
-        } else if (first == ERROR_SUCCESS && TsrMixedDirectId(slot)) {
-            XINPUT_STATE local = {0};
-            if (SdlSlotState(slot,&local) == ERROR_SUCCESS && BridgeReadControllerId(slot)) {
-                *state = local;
-                via_sdl = true;
-            }
         }
     }
     if (state && slot < XUSER_MAX_COUNT) {
@@ -87,9 +83,8 @@ static DWORD WINAPI GameState(DWORD slot, XINPUT_STATE *state)
 
 static DWORD WINAPI GameCaps(DWORD slot, DWORD flags, XINPUT_CAPABILITIES *caps)
 {
-    if (caps && slot < XUSER_MAX_COUNT && !(flags & ~XINPUT_FLAG_GAMEPAD) && TsrMixedDirectId(slot)) {
-        DWORD local = SdlSlotCaps(slot,flags,caps);
-        if (!local) return local;
+    if (caps && slot < XUSER_MAX_COUNT && !(flags & ~XINPUT_FLAG_GAMEPAD) && TsrUsesDirectOrder()) {
+        return SdlSlotCaps(slot,flags,caps);
     }
     DWORD before = entries[Caps];
     DWORD first = ((CapsFn)providers[Caps])(slot,flags,caps);
@@ -104,8 +99,11 @@ static DWORD WINAPI GameRumble(DWORD slot, XINPUT_VIBRATION *motors)
 {
     if (motors && slot < XUSER_MAX_COUNT) {
         DWORD owner = (DWORD)InterlockedCompareExchange(&sdl_input_ids[slot],0,0);
-        if (owner && TsrMixedDirectId(slot))
+        // A disconnect can end mixed mode before the next input poll.
+        if (owner)
             return SdlDirectSlotRumble(slot,owner,motors);
+        if (TsrUsesDirectOrder())
+            return SdlSlotRumble(slot,motors);
     }
     DWORD before = entries[Rumble];
     DWORD first = ((RumbleFn)providers[Rumble])(slot,motors);

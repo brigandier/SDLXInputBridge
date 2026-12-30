@@ -7,6 +7,7 @@
 struct RumbleState {
     XINPUT_VIBRATION requested;
     ULONGLONG refresh_at;
+    unsigned int retries;
 };
 
 bool CanRumbleGamepad(SDL_Gamepad *pad);

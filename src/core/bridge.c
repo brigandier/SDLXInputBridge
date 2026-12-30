@@ -166,9 +166,10 @@ static ULONGLONG RefreshSlots(void)
             ReleasePilotHaptics(i);
 #endif
             SDL_CloseGamepad(slot->pad);
-            // Clear the old ID and vibration. The next player must never
-            // inherit the disconnected controller's haptic request.
-            *slot = (struct Slot){0};
+            // Only the packet sequence survives a reconnect. Reset the device
+            // identity, shortcuts and all feedback before reusing this slot.
+            const DWORD packet = slot->packet;
+            *slot = (struct Slot){.packet = packet};
             discover_at = 0;
         }
         vacant |= slot->pad == NULL;
@@ -202,7 +203,7 @@ static ULONGLONG RefreshSlots(void)
             slot->pad = SDL_OpenGamepad(ids[i]);
             if (slot->pad) {
                 slot->id = ids[i];
-                slot->packet = 1;
+                ++slot->packet;
                 RegisterBridgeControllerLed(slot->pad, free_slot);
                 InitControllerShortcuts(&slot->shortcuts, slot->pad);
                 slot->fixed_led = LoadBridgePlayerSettings(slot->pad, free_slot);
@@ -256,15 +257,18 @@ DWORD BridgeControllerMask(uint16_t vendor, uint16_t product)
 
 static __declspec(thread) SDL_JoystickID direct_read_ids[XUSER_MAX_COUNT];
 
-DWORD TsrMixedDirectId(DWORD index)
+bool TsrUsesDirectOrder(void)
 {
-    if (index >= XUSER_MAX_COUNT) return 0;
+    // A native Xbox can move to native P1 when SDL still owns it at P2.
+    // Retain SDL numbering while a member of the original group survives.
+    static SDL_JoystickID owners[XUSER_MAX_COUNT];
     AcquireSRWLockExclusive(&lock);
     InitBackend();
-    DWORD identity = 0;
+    bool direct = false;
     if (backend == SDL_INPUT) {
         RefreshSlots();
-        bool xbox = false, other = false, virtual_pad = false;
+        SDL_JoystickID current[XUSER_MAX_COUNT] = {0};
+        bool xbox = false, other = false, virtual_pad = false, retained = false;
         for (unsigned i=0; i<XUSER_MAX_COUNT; ++i) {
             SDL_Gamepad *pad = slots[i].pad;
             if (!pad || !SDL_GamepadConnected(pad)) continue;
@@ -278,12 +282,18 @@ DWORD TsrMixedDirectId(DWORD index)
                 xbox = true;
             else
                 other = true;
-            if (index == i) identity = slots[i].id;
+            current[i] = slots[i].id;
+            if (current[i] && current[i] == owners[i])
+                retained = true;
         }
-        if (!xbox || !other || virtual_pad) identity = 0;
+        direct = !virtual_pad && ((xbox && other) || retained);
+        if (direct)
+            memcpy(owners, current, sizeof(owners));
+        else
+            memset(owners, 0, sizeof(owners));
     }
     ReleaseSRWLockExclusive(&lock);
-    return identity;
+    return direct;
 }
 
 DWORD BridgeReadControllerId(DWORD index)
@@ -565,10 +575,14 @@ static DWORD ReadSdlOrNativeCaps(DWORD index, DWORD flags, XINPUT_CAPABILITIES *
         if (slot->pad) {
             const bool rumble = CanRumbleGamepad(slot->pad);
             WORD supported_buttons = 0;
-            for (int i = 0; i < (int)ARRAYSIZE(button_masks); ++i)
-                if (button_masks[i] && slot->shortcuts.buttons[i] != SDL_GAMEPAD_BUTTON_INVALID &&
-                    SDL_GamepadHasButton(slot->pad, slot->shortcuts.buttons[i]))
+            for (int i = 0; i < (int)ARRAYSIZE(button_masks); ++i) {
+                const SDL_GamepadButton primary = slot->shortcuts.buttons[i];
+                const SDL_GamepadButton extra = slot->shortcuts.extra_buttons[i];
+                if (button_masks[i] && primary != SDL_GAMEPAD_BUTTON_INVALID &&
+                    (SDL_GamepadHasButton(slot->pad, primary) ||
+                     (extra != SDL_GAMEPAD_BUTTON_INVALID && SDL_GamepadHasButton(slot->pad, extra))))
                     supported_buttons |= button_masks[i];
+            }
 
             out->Type = XINPUT_DEVTYPE_GAMEPAD;
             out->SubType = XINPUT_DEVSUBTYPE_GAMEPAD;
