@@ -256,6 +256,36 @@ DWORD BridgeControllerMask(uint16_t vendor, uint16_t product)
 
 static __declspec(thread) SDL_JoystickID direct_read_ids[XUSER_MAX_COUNT];
 
+DWORD TsrMixedDirectId(DWORD index)
+{
+    if (index >= XUSER_MAX_COUNT) return 0;
+    AcquireSRWLockExclusive(&lock);
+    InitBackend();
+    DWORD identity = 0;
+    if (backend == SDL_INPUT) {
+        RefreshSlots();
+        bool xbox = false, other = false, virtual_pad = false;
+        for (unsigned i=0; i<XUSER_MAX_COUNT; ++i) {
+            SDL_Gamepad *pad = slots[i].pad;
+            if (!pad || !SDL_GamepadConnected(pad)) continue;
+            if (SDL_GetGamepadSteamHandle(pad)) {
+                virtual_pad = true;
+                break;
+            }
+            SDL_GamepadType type = SDL_GetRealGamepadType(pad);
+            if (type == SDL_GAMEPAD_TYPE_XBOX360 || type == SDL_GAMEPAD_TYPE_XBOXONE ||
+                SDL_GetGamepadVendor(pad) == 0x045e)
+                xbox = true;
+            else
+                other = true;
+            if (index == i) identity = slots[i].id;
+        }
+        if (!xbox || !other || virtual_pad) identity = 0;
+    }
+    ReleaseSRWLockExclusive(&lock);
+    return identity;
+}
+
 DWORD BridgeReadControllerId(DWORD index)
 {
     return index < XUSER_MAX_COUNT ? direct_read_ids[index] : 0;

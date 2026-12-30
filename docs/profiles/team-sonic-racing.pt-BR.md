@@ -16,6 +16,8 @@ Quando a entrada confirma um controle SDL direto, a saída 9.1.0 mantém esse
 jogador mesmo que o provedor nativo tenha outro controle no mesmo índice.
 O pedido de parada segue o mesmo dono; um controle desconectado não recebe saída.
 
+Quando há um Xbox direto e outra família de controle, a versão em desenvolvimento usa a ordem SDL para entrada, capacidades e vibração. Dispositivos gerenciados pela Steam preservam a rota do provedor. O multijogador local com modelos diferentes continua experimental.
+
 ## Seleção de DirectInput
 
 O componente opcional `dinput8.dll` filtra um controle do DirectInput quando a

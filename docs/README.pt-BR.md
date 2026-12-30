@@ -55,6 +55,8 @@ Para os recursos específicos de cada jogo, use os links da
 [tabela de compatibilidade](game-compatibility.pt-BR.md). Perfis mais complexos
 têm páginas próprias de recursos e configuração.
 
+[Team Sonic Racing](profiles/team-sonic-racing.pt-BR.md) usa **XInput 1.3 x64 standard**. O perfil beta inclui um filtro opcional do DirectInput para evitar entradas duplicadas.
+
 ## Compatibilidade de controles
 
 Consulte o [guia de compatibilidade de controles](controllers.pt-BR.md) para as

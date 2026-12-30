@@ -53,6 +53,8 @@ For additions specific to a game, follow the feature links in the
 [compatibility table](docs/game-compatibility.md). Complex profiles have their
 own feature and setup pages.
 
+[Team Sonic Racing](docs/profiles/team-sonic-racing.md) uses **standard XInput 1.3 x64**. The beta profile includes an optional DirectInput filter for duplicate controls.
+
 ## Controller compatibility
 
 See the [controller compatibility guide](docs/controllers.md) for common console

@@ -17,6 +17,8 @@ input has confirmed a direct SDL owner, vibration stays with that slot even
 if the native provider reports another controller at the same index. A stop
 request follows the same owner; a disconnected owner receives no output.
 
+When a direct Xbox and another controller family share the game, the development build uses SDL player order for input, capabilities and vibration. Steam-managed devices retain provider routing. Local multiplayer with mixed hardware remains experimental.
+
 ## DirectInput selection
 
 The optional `dinput8.dll` companion filters a DirectInput controller only when

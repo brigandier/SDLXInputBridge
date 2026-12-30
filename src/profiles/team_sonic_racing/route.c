@@ -14,9 +14,17 @@ static __declspec(thread) DWORD entries[3];
 // Count public entries on this thread. An upstream provider can report a
 // disconnected slot without entering the SDL bridge. Do not replay an
 // operation if it already reached us, especially a motor request.
+static void TryAttachRoute(void);
 void TsrProviderEntry(unsigned op)
 {
     ++entries[op];
+    // The game may finish resolving controller imports after process attach.
+    static LONG checked;
+    if (op == State && !InterlockedCompareExchange(&checked, 1, 0)) {
+        DWORD saved = GetLastError();
+        TryAttachRoute();
+        SetLastError(saved);
+    }
 }
 
 static PVOID volatile legacy_provider;
@@ -56,10 +64,21 @@ static DWORD WINAPI GameState(DWORD slot, XINPUT_STATE *state)
     DWORD first = ((StateFn)providers[State])(slot,state);
     DWORD calls = entries[State] - before;
     DWORD result = first;
-    if (!calls && first == ERROR_DEVICE_NOT_CONNECTED && state && slot < XUSER_MAX_COUNT)
-        result = SdlSlotState(slot,state);
+    bool via_sdl = false;
+    if (!calls && state && slot < XUSER_MAX_COUNT) {
+        if (first == ERROR_DEVICE_NOT_CONNECTED) {
+            result = SdlSlotState(slot,state);
+            via_sdl = result == ERROR_SUCCESS;
+        } else if (first == ERROR_SUCCESS && TsrMixedDirectId(slot)) {
+            XINPUT_STATE local = {0};
+            if (SdlSlotState(slot,&local) == ERROR_SUCCESS && BridgeReadControllerId(slot)) {
+                *state = local;
+                via_sdl = true;
+            }
+        }
+    }
     if (state && slot < XUSER_MAX_COUNT) {
-        const DWORD id = result == ERROR_SUCCESS && (calls || first == ERROR_DEVICE_NOT_CONNECTED) ?
+        const DWORD id = result == ERROR_SUCCESS && (calls || via_sdl) ?
             BridgeReadControllerId(slot) : 0;
         InterlockedExchange(&sdl_input_ids[slot], (LONG)id);
     }
@@ -68,6 +87,10 @@ static DWORD WINAPI GameState(DWORD slot, XINPUT_STATE *state)
 
 static DWORD WINAPI GameCaps(DWORD slot, DWORD flags, XINPUT_CAPABILITIES *caps)
 {
+    if (caps && slot < XUSER_MAX_COUNT && !(flags & ~XINPUT_FLAG_GAMEPAD) && TsrMixedDirectId(slot)) {
+        DWORD local = SdlSlotCaps(slot,flags,caps);
+        if (!local) return local;
+    }
     DWORD before = entries[Caps];
     DWORD first = ((CapsFn)providers[Caps])(slot,flags,caps);
     DWORD calls = entries[Caps] - before;
@@ -79,6 +102,11 @@ static DWORD WINAPI GameCaps(DWORD slot, DWORD flags, XINPUT_CAPABILITIES *caps)
 
 static DWORD WINAPI GameRumble(DWORD slot, XINPUT_VIBRATION *motors)
 {
+    if (motors && slot < XUSER_MAX_COUNT) {
+        DWORD owner = (DWORD)InterlockedCompareExchange(&sdl_input_ids[slot],0,0);
+        if (owner && TsrMixedDirectId(slot))
+            return SdlDirectSlotRumble(slot,owner,motors);
+    }
     DWORD before = entries[Rumble];
     DWORD first = ((RumbleFn)providers[Rumble])(slot,motors);
     DWORD calls = entries[Rumble] - before;
