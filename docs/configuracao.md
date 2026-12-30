@@ -150,3 +150,5 @@ Compilações com `XINPUT_BRIDGE_HAPTICS=ON` aceitam
 O perfil sobrescreve os valores gerais. Veja o
 [guia de háptica](profiles/controller-haptics.pt-BR.md) e as
 [opções do All-Stars 2010](profiles/sonic-all-stars-racing.pt-BR.md).
+
+No Team Sonic Racing, desde a 1.0.5, a háptica vem ligada para DualSense e Edge diretos compatíveis. Use `HapticFeedback=off` em `[team-sonic-racing]` para desligar.

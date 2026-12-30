@@ -32,7 +32,7 @@ vibration, and fixed lighting defaults are documented in the
 
 ## Release availability
 
-The public release is **1.0.4**. Its x86 XInput 1.3 DLLs include the Sonic 4
+The public release is **1.0.5**. Its x86 XInput 1.3 DLLs include the Sonic 4
 modified-launcher readers. Follow the package's integration instructions when a
 translation or launcher package pins a specific DLL.
 

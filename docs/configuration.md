@@ -148,3 +148,5 @@ in `[general]` and game profile sections. Defaults are off and 100.
 Profile values override general values. See the
 [haptic output guide](profiles/controller-haptics.md) and
 [All-Stars 2010 settings](profiles/sonic-all-stars-racing.md) for contextual cues.
+
+Starting with 1.0.5, Team Sonic Racing enables haptics by default on supported direct DualSense and Edge connections. Set `HapticFeedback=off` in `[team-sonic-racing]` to disable it.

@@ -6,7 +6,9 @@ Esta opção de código-fonte converte pedidos dos motores XInput em sinais
 procedurais para os atuadores do DualSense e Edge compatíveis. Compile com
 `-DXINPUT_BRIDGE_HAPTICS=ON`; o padrão é OFF. A versão 1.0.3 inclui essa opção nos dois pacotes.
 
-Habilite explicitamente no INI opcional:
+No Team Sonic Racing, desde a 1.0.5, a háptica vem ligada para DualSense e Edge diretos compatíveis. Use `HapticFeedback=off` em `[team-sonic-racing]` para desligar.
+
+Para ativar em geral, use o INI opcional:
 
 ```ini
 [general]

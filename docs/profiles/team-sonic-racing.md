@@ -17,7 +17,7 @@ input has confirmed a direct SDL owner, vibration stays with that slot even
 if the native provider reports another controller at the same index. A stop
 request follows the same owner; a disconnected owner receives no output.
 
-When a direct Xbox and another controller family share the game, version 1.0.4 uses SDL player order for input, capabilities and vibration. Steam-managed devices retain provider routing. Local multiplayer with mixed hardware remains experimental.
+When a direct Xbox and another controller family share the game, the bridge uses SDL player order for input, capabilities and vibration. Steam-managed devices retain provider routing. The remaining players keep their slots after one disconnects. Local multiplayer with mixed hardware remains experimental.
 
 ## DirectInput selection
 
@@ -33,7 +33,7 @@ A loaded DirectInput module alone does not identify the route used by a player.
 
 ## Build and setup
 
-Release 1.0.4 includes this beta in standard x64 XInput 1.3. The optional filter is in
+Release 1.0.5 includes this beta in standard x64 XInput 1.3. The optional filter is in
 `optional/team-sonic-racing/x64/`. To build from source, use the following commands.
 
 ```powershell
@@ -55,8 +55,14 @@ Family, model and player precedence remains as described in the
 [INI guide](../configuration.md). This is a rumble gain setting, not a physical
 force measurement.
 
-The standard build uses the shared SDL rumble path. RGB defaults are listed in
-the INI guide. For experimental motor-to-haptic conversion, build with
-`-DXINPUT_BRIDGE_HAPTICS=ON` and set `HapticFeedback=on` in
-`[team-sonic-racing]`. See the [haptic guide](controller-haptics.md).
-Contextual adaptive-trigger events require a separate supported profile.
+Starting in 1.0.5, experimental haptics default to on for supported direct
+DualSense and Edge connections in this profile. Other controllers use SDL
+rumble. The optional INI can restore conventional vibration on the next launch:
+
+```ini
+[team-sonic-racing]
+HapticFeedback=off
+```
+
+Source builds need `-DXINPUT_BRIDGE_HAPTICS=ON` for this feature. See the
+[haptic guide](controller-haptics.md) for transport requirements.

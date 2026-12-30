@@ -6,7 +6,9 @@ This source option converts XInput motor requests into procedural actuator
 signals on supported direct DualSense and Edge connections. Build with
 `-DXINPUT_BRIDGE_HAPTICS=ON`; the default is OFF. Release 1.0.3 includes this option in both archives.
 
-Enable it explicitly in the optional INI:
+Starting with 1.0.5, Team Sonic Racing enables haptics by default on supported direct DualSense and Edge connections. Set `HapticFeedback=off` in `[team-sonic-racing]` to disable it.
+
+To enable it generally, use the optional INI:
 
 ```ini
 [general]

@@ -16,7 +16,7 @@ Quando a entrada confirma um controle SDL direto, a saída 9.1.0 mantém esse
 jogador mesmo que o provedor nativo tenha outro controle no mesmo índice.
 O pedido de parada segue o mesmo dono; um controle desconectado não recebe saída.
 
-Quando há um Xbox direto e outra família de controle, a versão 1.0.4 usa a ordem SDL para entrada, capacidades e vibração. Dispositivos gerenciados pela Steam preservam a rota do provedor. O multijogador local com modelos diferentes continua experimental.
+Quando há um Xbox direto e outra família de controle, a ponte usa a ordem SDL para entrada, capacidades e vibração. Dispositivos gerenciados pela Steam preservam a rota do provedor. Quando alguém se desconecta, os demais mantêm suas posições. O multijogador local com modelos diferentes continua experimental.
 
 ## Seleção de DirectInput
 
@@ -32,7 +32,7 @@ A presença do módulo DirectInput carregado, sozinha, não identifica a rota do
 
 ## Compilação e uso
 
-A versão 1.0.4 inclui a beta em XInput 1.3 x64 standard. O filtro opcional fica em
+A versão 1.0.5 inclui a beta em XInput 1.3 x64 standard. O filtro opcional fica em
 `optional/team-sonic-racing/x64/`. Para compilar, use os comandos abaixo.
 
 ```powershell
@@ -53,8 +53,14 @@ incluindo DualSense e Edge, e 100% para as outras famílias. Todo valor explíci
 A precedência de família, modelo e jogador segue o
 [guia do INI](../configuracao.md). O percentual ajusta o sinal de rumble.
 
-A compilação padrão usa a vibração SDL compartilhada. As cores fixas ficam no
-guia do INI. Para conversão háptica experimental, compile com
-`-DXINPUT_BRIDGE_HAPTICS=ON` e coloque `HapticFeedback=on` em
-`[team-sonic-racing]`. Veja o [guia de háptica](controller-haptics.pt-BR.md).
-Eventos contextuais de gatilhos exigem um perfil compatível próprio.
+A partir da 1.0.5, a háptica experimental vem ligada neste perfil para
+DualSense e Edge em conexões diretas compatíveis. Os demais usam vibração SDL.
+Para voltar à vibração convencional na próxima abertura, use o INI opcional:
+
+```ini
+[team-sonic-racing]
+HapticFeedback=off
+```
+
+Ao compilar, use `-DXINPUT_BRIDGE_HAPTICS=ON` para incluir o recurso. Veja os
+[requisitos de conexão](controller-haptics.pt-BR.md).
