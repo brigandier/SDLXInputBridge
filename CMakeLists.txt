@@ -21,7 +21,7 @@ set(XINPUT_BRIDGE_PROFILE "" CACHE STRING "Profile build shortcut (auto selects 
 set(XINPUT_BRIDGE_PERSONA5_AUTOFIND "AUTO" CACHE STRING "Persona Auto Find (AUTO enables it when Persona is included)")
 set(MINHOOK_SOURCE_DIR "" CACHE PATH "Local MinHook 1.3.4 source tree for optional game profiles")
 set(XINPUT_BRIDGE_VERSION "" CACHE STRING "XInput DLL version (empty defaults to 1.3 or the profile shortcut's version)")
-set(XINPUT_BRIDGE_PRODUCT_VERSION "1.0.3" CACHE STRING "Bridge product version (MAJOR.MINOR.PATCH with optional -beta suffix)")
+set(XINPUT_BRIDGE_PRODUCT_VERSION "1.0.4" CACHE STRING "Bridge product version (MAJOR.MINOR.PATCH with optional -beta suffix)")
 set(SDL_SOURCE_DIR "" CACHE PATH "Local SDL 3.4.16 source tree for an offline build")
 
 

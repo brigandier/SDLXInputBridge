@@ -17,7 +17,7 @@ input has confirmed a direct SDL owner, vibration stays with that slot even
 if the native provider reports another controller at the same index. A stop
 request follows the same owner; a disconnected owner receives no output.
 
-When a direct Xbox and another controller family share the game, the development build uses SDL player order for input, capabilities and vibration. Steam-managed devices retain provider routing. Local multiplayer with mixed hardware remains experimental.
+When a direct Xbox and another controller family share the game, version 1.0.4 uses SDL player order for input, capabilities and vibration. Steam-managed devices retain provider routing. Local multiplayer with mixed hardware remains experimental.
 
 ## DirectInput selection
 
@@ -33,7 +33,7 @@ A loaded DirectInput module alone does not identify the route used by a player.
 
 ## Build and setup
 
-Release 1.0.3 includes this beta in standard x64 XInput 1.3. The optional filter is in
+Release 1.0.4 includes this beta in standard x64 XInput 1.3. The optional filter is in
 `optional/team-sonic-racing/x64/`. To build from source, use the following commands.
 
 ```powershell

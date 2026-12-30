@@ -16,7 +16,7 @@ Quando a entrada confirma um controle SDL direto, a saída 9.1.0 mantém esse
 jogador mesmo que o provedor nativo tenha outro controle no mesmo índice.
 O pedido de parada segue o mesmo dono; um controle desconectado não recebe saída.
 
-Quando há um Xbox direto e outra família de controle, a versão em desenvolvimento usa a ordem SDL para entrada, capacidades e vibração. Dispositivos gerenciados pela Steam preservam a rota do provedor. O multijogador local com modelos diferentes continua experimental.
+Quando há um Xbox direto e outra família de controle, a versão 1.0.4 usa a ordem SDL para entrada, capacidades e vibração. Dispositivos gerenciados pela Steam preservam a rota do provedor. O multijogador local com modelos diferentes continua experimental.
 
 ## Seleção de DirectInput
 
@@ -32,7 +32,7 @@ A presença do módulo DirectInput carregado, sozinha, não identifica a rota do
 
 ## Compilação e uso
 
-A versão 1.0.3 inclui a beta em XInput 1.3 x64 standard. O filtro opcional fica em
+A versão 1.0.4 inclui a beta em XInput 1.3 x64 standard. O filtro opcional fica em
 `optional/team-sonic-racing/x64/`. Para compilar, use os comandos abaixo.
 
 ```powershell
