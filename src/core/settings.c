@@ -234,6 +234,11 @@ const wchar_t *BridgeSettingsPath(void)
 
 void LoadBridgeSettings(void)
 {
+#ifdef XINPUT_BRIDGE_TEAM_SONIC_RACING
+    // Apply the profile default even when the optional INI is absent.
+    // The transport checks device identity and connection per player.
+    haptic_feedback = TsrProfileActive() != 0;
+#endif
     if (!SettingsPath(settings_path, ARRAYSIZE(settings_path))) {
         settings_path[0] = L'\0';
         return;
