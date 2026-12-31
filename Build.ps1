@@ -8,7 +8,7 @@ param(
     [switch]$Transformed,
     [switch]$OrdinalOnly,
     [switch]$DualSenseRumble,
-    [string]$ProductVersion = '1.0.5',
+    [string]$ProductVersion = '1.0.6',
     [switch]$Persona5AutoFind,
     [string]$MinHookSource,
     [Alias('Profile')][ValidateNotNullOrEmpty()][string]$GameProfile

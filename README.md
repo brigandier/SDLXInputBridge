@@ -53,7 +53,7 @@ For additions specific to a game, follow the feature links in the
 [compatibility table](docs/game-compatibility.md). Complex profiles have their
 own feature and setup pages.
 
-[Team Sonic Racing](docs/profiles/team-sonic-racing.md) uses **standard XInput 1.3 x64**. The beta profile includes an optional DirectInput filter for duplicate controls.
+[Team Sonic Racing](docs/profiles/team-sonic-racing.md) uses **standard XInput 1.3 x64**. The beta profile filters duplicate input in the same DLL. When upgrading, remove only the old bridge companion from the game folder.
 
 ## Controller compatibility
 

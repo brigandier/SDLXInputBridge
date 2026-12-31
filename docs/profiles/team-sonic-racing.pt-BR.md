@@ -18,32 +18,35 @@ O pedido de parada segue o mesmo dono; um controle desconectado não recebe saí
 
 Quando há um Xbox direto e outra família de controle, a ponte usa a ordem SDL para entrada, capacidades e vibração. Dispositivos gerenciados pela Steam preservam a rota do provedor. Quando alguém se desconecta, os demais mantêm suas posições. O multijogador local com modelos diferentes continua experimental.
 
-## Seleção de DirectInput
+## Instalação e atualização
 
-O componente opcional `dinput8.dll` filtra um controle do DirectInput quando a
-ponte confirma um slot SDL com os mesmos identificadores de fabricante e produto.
-Teclado, mouse e controles sem confirmação continuam disponíveis no DirectInput.
-Cada enumeração reserva no máximo uma ocorrência por slot, até quatro slots.
+Com o jogo fechado, copie apenas `xinput1_3/x64/xinput1_3.dll` do pacote
+**standard** para a pasta de `GameApp_PcDx11_x64Final.exe`. Mantenha o INI existente.
+Para usar a SDL diretamente, desative o Steam Input só para esse jogo.
 
-Esses identificadores não distinguem individualmente dois controles idênticos.
-Adaptadores ou identificadores ausentes podem deixar entrada duplicada. Use esse
-componente no jogo compatível e valide combinações de controles separadamente.
-A presença do módulo DirectInput carregado, sozinha, não identifica a rota do jogador.
+Se você instalou a `dinput8.dll` opcional da ponte em uma versão anterior,
+guarde-a fora da pasta do jogo. Preserve as DLLs de outros mods e os arquivos
+do Windows. Se outro componente já controla o DirectInput, o filtro integrado
+deixa essa rota intacta e pode haver entradas duplicadas.
 
-## Compilação e uso
+## Como o filtro funciona
 
-A versão 1.0.5 inclui a beta em XInput 1.3 x64 standard. O filtro opcional fica em
-`optional/team-sonic-racing/x64/`. Para compilar, use os comandos abaixo.
+A partir da 1.0.6, a própria ponte filtra a lista do DirectInput. Ela reserva
+até uma entrada por jogador da SDL com os mesmos identificadores de fabricante
+e produto, até quatro jogadores. Teclado, mouse e controles sem correspondência
+continuam disponíveis. Modelos idênticos podem compartilhar identificadores e
+alguns adaptadores não os fornecem.
+
+Os comandos de menu e a vibração em corrida foram confirmados com um DualSense
+Edge na candidata de uma DLL. **O multijogador local ainda aguarda teste físico**,
+inclusive a vibração independente de cada jogador.
+
+## Compilação
 
 ```powershell
-cmake -S . -B build/tsr -G "Visual Studio 17 2022" -A x64 -DXINPUT_BRIDGE_PROFILE=team-sonic-racing -DXINPUT_BRIDGE_TSR_DINPUT=ON
-cmake --build build/tsr --config Release --target xinput1_3 tsr_dinput8
+cmake -S . -B build/tsr -G "Visual Studio 17 2022" -A x64 -DXINPUT_BRIDGE_PROFILE=team-sonic-racing
+cmake --build build/tsr --config Release --target xinput1_3
 ```
-
-Com o jogo fechado, guarde cópias dos proxies existentes antes de colocar as DLLs
-compatíveis `xinput1_3.dll` e, opcionalmente, `dinput8.dll` ao lado do executável.
-Para entrada SDL direta, desative o Steam Input apenas nesse jogo. Confirme
-navegação e comandos antes de avaliar a vibração.
 
 ## Vibração e configuração
 

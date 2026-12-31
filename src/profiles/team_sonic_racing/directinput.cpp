@@ -9,16 +9,8 @@
 
 using CreateInput = decltype(&DirectInput8Create);
 
-static CreateInput LoadSystemInput()
-{
-    wchar_t path[MAX_PATH];
-    const UINT length = GetSystemDirectoryW(path, ARRAYSIZE(path));
-    if (!length || length >= ARRAYSIZE(path) ||
-        wcscat_s(path, ARRAYSIZE(path), L"\\dinput8.dll"))
-        return nullptr;
-    HMODULE system = LoadLibraryExW(path, nullptr, LOAD_LIBRARY_SEARCH_SYSTEM32);
-    return system ? reinterpret_cast<CreateInput>(GetProcAddress(system, "DirectInput8Create")) : nullptr;
-}
+extern "C" DWORD WINAPI TsrControllerSlots(USHORT, USHORT);
+static void *volatile system_factory;
 
 static bool IsTeamSonicRacing()
 {
@@ -66,10 +58,8 @@ static bool UseBridge(DWORD type, const GUID &product, Claims &claims)
 {
     static thread_local bool checking;
     if (checking || !IsGameController(type)) return false;
-    HMODULE bridge = GetModuleHandleW(L"xinput1_3.dll");
-    QuerySlots query = bridge ? reinterpret_cast<QuerySlots>(GetProcAddress(bridge,"TsrControllerSlots")) : nullptr;
     checking = true;
-    bool claimed = claims.Match(type,product,query);
+    bool claimed = claims.Match(type, product, TsrControllerSlots);
     checking = false;
     return claimed;
 }
@@ -155,9 +145,9 @@ public:
     { return original->ConfigureDevices(callback, params, flags, context); }
 };
 
-extern "C" HRESULT WINAPI DirectInput8Create(HINSTANCE instance, DWORD version, REFIID id, void **out, IUnknown *outer)
+static HRESULT WINAPI FilteredCreate(HINSTANCE instance, DWORD version, REFIID id, void **out, IUnknown *outer)
 {
-    static auto create = LoadSystemInput();
+    auto create = reinterpret_cast<CreateInput>(InterlockedCompareExchangePointer(&system_factory,nullptr, nullptr));
     if (!create) return DIERR_GENERIC;
     const HRESULT result = create(instance, version, id, out, outer);
     if (FAILED(result) || !out || !*out || outer || !IsTeamSonicRacing()) return result;
@@ -185,4 +175,11 @@ extern "C" HRESULT WINAPI DirectInput8Create(HINSTANCE instance, DWORD version, 
             *out = filter;
     }
     return result;
+}
+
+extern "C" FARPROC TsrFilterFactory(FARPROC system)
+{
+    if (!system || system == (FARPROC)FilteredCreate) return nullptr;
+    void *prior = InterlockedCompareExchangePointer(&system_factory, (void *)system, nullptr);
+    return (!prior || prior == (void *)system) ? (FARPROC)FilteredCreate : nullptr;
 }

@@ -11,6 +11,40 @@ static PVOID volatile providers[3];
 static __declspec(thread) DWORD entries[3];
 
 
+FARPROC TsrFilterFactory(FARPROC system);
+
+// This build imports DirectInput8Create directly. Only use its own entry
+// while it still points to the system factory. Leave other providers alone.
+static bool BindGameFactory(BYTE *base, FARPROC volatile *slot, FARPROC expected)
+{
+    MEMORY_BASIC_INFORMATION info;
+    if (!expected || !VirtualQuery((void *)slot, &info, sizeof(info)) || info.AllocationBase != base ||
+        info.State != MEM_COMMIT || (info.Protect != PAGE_READONLY && info.Protect != PAGE_READWRITE) ||
+        (uintptr_t)(slot + 1) > (uintptr_t)info.BaseAddress + info.RegionSize || *slot != expected)
+        return false;
+    FARPROC next = TsrFilterFactory(expected);
+    if (!next) return false;
+    DWORD previous, ignored;
+    if (!VirtualProtect((void *)slot, sizeof(*slot), PAGE_READWRITE, &previous)) return false;
+    void *prior = InterlockedCompareExchangePointer((void *volatile *)slot, (void *)next, (void *)expected);
+    VirtualProtect((void *)slot, sizeof(*slot), previous, &ignored);
+    return prior == (void *)expected;
+}
+
+static void CheckGameFactory(BYTE *base)
+{
+    static volatile LONG attached;
+    if (InterlockedCompareExchange(&attached, 0, 0)) return;
+    wchar_t path[MAX_PATH];
+    UINT length = GetSystemDirectoryW(path, ARRAYSIZE(path));
+    if (!length || length >= ARRAYSIZE(path) || wcscat_s(path, ARRAYSIZE(path), L"\\dinput8.dll"))
+        return;
+    HMODULE system = GetModuleHandleW(path);
+    FARPROC expected = system ? GetProcAddress(system, "DirectInput8Create") : NULL;
+    if (BindGameFactory(base, (FARPROC volatile *)(base + 0x8340e0), expected))
+        InterlockedExchange(&attached, 1);
+}
+
 // Count public entries on this thread. An upstream provider can report a
 // disconnected slot without entering the SDL bridge. Do not replay an
 // operation if it already reached us, especially a motor request.
@@ -144,6 +178,10 @@ static FARPROC WINAPI ResolveGameInput(HMODULE module, LPCSTR symbol)
     FARPROC result = SelectRoute(module,symbol,original);
     if (symbol && result == original)
         result = LegacyOutput(module,symbol,original,_ReturnAddress());
+    // The DirectInput import may become available between the initial
+    // XInput queries and the separate vibration lookup.
+    if ((result != original || result == (FARPROC)LegacyRumble) && TsrProfileActive())
+        CheckGameFactory((BYTE *)GetModuleHandleW(NULL));
     SetLastError(error);
     return result;
 }
@@ -191,6 +229,7 @@ static void TryAttachRoute(void)
         DWORD ignored;
         VirtualProtect((void *)slot, sizeof(*slot), old_protection, &ignored);
     }
+    if (TsrProfileActive()) CheckGameFactory(base);
 }
 
 void AttachTeamSonicXInput(void)

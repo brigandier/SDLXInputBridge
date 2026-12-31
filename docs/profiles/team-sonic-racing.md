@@ -19,32 +19,35 @@ request follows the same owner; a disconnected owner receives no output.
 
 When a direct Xbox and another controller family share the game, the bridge uses SDL player order for input, capabilities and vibration. Steam-managed devices retain provider routing. The remaining players keep their slots after one disconnects. Local multiplayer with mixed hardware remains experimental.
 
-## DirectInput selection
+## Installation and upgrades
 
-The optional `dinput8.dll` companion filters a DirectInput controller only when
-the bridge confirms an SDL player slot with matching vendor and product IDs.
-Keyboard, mouse and unconfirmed controllers retain their DirectInput route.
-One enumeration claims at most one instance per matching slot, up to four slots.
+Close the game and copy only `xinput1_3/x64/xinput1_3.dll` from the **standard**
+archive beside `GameApp_PcDx11_x64Final.exe`. Keep your existing INI. For
+direct SDL input, disable Steam Input for this game.
 
-Vendor/product IDs do not uniquely identify two identical physical controllers.
-Missing IDs or unusual adapters can leave duplicate input. Keep this companion
-specific to the supported game and verify mixed-controller setups separately.
-A loaded DirectInput module alone does not identify the route used by a player.
+If you installed the bridge's optional `dinput8.dll` from an earlier release,
+move it outside the game folder. Leave other mods and Windows files in place.
+If another component already handles DirectInput, the bridge leaves that route
+alone and duplicate input may remain.
 
-## Build and setup
+## How the filter works
 
-Release 1.0.5 includes this beta in standard x64 XInput 1.3. The optional filter is in
-`optional/team-sonic-racing/x64/`. To build from source, use the following commands.
+Starting in 1.0.6, the bridge filters the DirectInput list in the same DLL.
+Each enumeration filters at most one matching device per confirmed SDL player
+slot, up to four slots. Keyboards, mice and unmatched controllers remain
+available. Identical models can share vendor and product IDs, and some adapters
+omit them.
+
+Menu input and race vibration were confirmed with one DualSense Edge on the
+single-DLL candidate. **Local multiplayer still needs physical testing**,
+including independent vibration for each player.
+
+## Build from source
 
 ```powershell
-cmake -S . -B build/tsr -G "Visual Studio 17 2022" -A x64 -DXINPUT_BRIDGE_PROFILE=team-sonic-racing -DXINPUT_BRIDGE_TSR_DINPUT=ON
-cmake --build build/tsr --config Release --target xinput1_3 tsr_dinput8
+cmake -S . -B build/tsr -G "Visual Studio 17 2022" -A x64 -DXINPUT_BRIDGE_PROFILE=team-sonic-racing
+cmake --build build/tsr --config Release --target xinput1_3
 ```
-
-With the game closed, back up existing input proxies before placing the matching
-`xinput1_3.dll` and optional `dinput8.dll` beside the game executable. The filter
-and bridge must be compatible builds. For direct SDL input, disable Steam Input
-for this game. Confirm navigation and input before relying on vibration.
 
 ## Vibration and settings
 

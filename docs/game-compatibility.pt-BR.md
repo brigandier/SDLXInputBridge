@@ -26,13 +26,13 @@ Atalhos compartilhados, vibração comum e cores fixas ficam no
 | Resident Evil 0 (Steam) | 1.3 | x86 | standard | Sim | O RGB do jogador 1 acompanha a saúde e o envenenamento do personagem ativo na build 17178773. Requer RGB disponível no SDL, incluindo conexões compatíveis de DualShock 4 e DualSense. |
 | Sonic & All-Stars Racing Transformed | 1.3 | x86 | ordinal-only | Sim | Direciona controles Sony e Nintendo compatíveis para a ponte XInput. |
 | Sonic & SEGA All-Stars Racing (2010) | 1.3 | x86 | standard | Beta optativa | Háptica e gatilhos contextuais beta, com ativação pelo INI. [Recursos e uso](profiles/sonic-all-stars-racing.pt-BR.md). |
-| Team Sonic Racing (Steam) | 1.3 | x64 | standard | Beta | Recuperação de slots SDL para entrada e vibração, com componente opcional de seleção DirectInput. [Recursos e uso](profiles/team-sonic-racing.pt-BR.md). |
+| Team Sonic Racing (Steam) | 1.3 | x64 | standard | Beta | Uma DLL para entrada SDL, vibração e filtro de duplicatas. Teste multijogador local pendente. [Recursos e uso](profiles/team-sonic-racing.pt-BR.md). |
 | Sonic the Hedgehog 4 Episode I | 1.3 | x86 | standard | Sim | Entrada e identificação da família do controle no launcher modificado. [API do launcher](launcher-api.pt-BR.md). |
 | Sonic the Hedgehog 4 Episode II | 1.3 | x86 | standard | Sim | Entrada e identificação da família do controle no launcher modificado. [API do launcher](launcher-api.pt-BR.md). |
 
 ## Disponibilidade nas releases
 
-A release pública é a **1.0.5**. As DLLs x86 XInput 1.3 incluem os leitores
+A release pública é a **1.0.6**. As DLLs x86 XInput 1.3 incluem os leitores
 dos launchers modificados do Sonic 4. Quando um pacote de tradução ou launcher
 exigir uma DLL específica, siga as instruções desse pacote.
 
